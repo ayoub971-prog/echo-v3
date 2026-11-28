@@ -63,6 +63,28 @@ button.repeatbig{width:100%;min-height:62px;font-size:19px;font-weight:700;backg
 #hf .hfnote{font-size:15px;line-height:1.45;background:#3a2e00;border:2px solid #ffd23f;border-radius:16px;padding:10px 12px}
 #hf .tinyw{font-size:13px;color:#bbb;line-height:1.45}
 #compareCard summary{cursor:pointer;font:600 20px Fraunces,serif;color:var(--text)}#compareCard .status p{margin:6px 0}
+
+.abcard{margin:12px 0 8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#121416}
+.abcard .slh b{font-size:18px;min-width:0;text-align:right}
+.abhint{font-size:13px;color:var(--muted);margin:4px 0 8px;line-height:1.45}
+.abhint.on{color:var(--accent);font-weight:600}
+.abwave{position:relative;width:100%;height:96px;margin:8px 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.abwave canvas{display:block;width:100%;height:96px;border-radius:12px;background:#0d0f11;cursor:pointer}
+.abrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.abrow button{flex:1 1 30%;min-height:52px;font-size:16px;padding:10px 8px}
+.abrow button.primary{flex:1 1 100%;font-size:18px;min-height:56px}
+.abfine{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.abfine .blk{border:1px solid var(--line);border-radius:14px;padding:8px}
+.abfine .blk b{display:block;text-align:center;color:var(--accent);margin-bottom:6px;font-size:16px}
+.abfine .row{display:flex;gap:6px}
+.abfine button{flex:1;min-height:48px;font-size:16px;padding:8px 6px}
+.abzoom{display:flex;gap:8px;margin-top:8px}
+.abzoom button{flex:1;min-height:46px;font-size:15px}
+.writecard .wlab{display:block;font-weight:700;font-size:16px;margin:14px 0 6px}
+.writecard .wlab small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.writecard textarea.wfield{width:100%;min-height:76px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:#101214;color:var(--text);font:600 22px/1.35 Outfit,system-ui,sans-serif;resize:vertical}
+.writecard textarea.wfield:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+#writeStatus{min-height:22px}
 </style></head>
 <body><main class="app">
 <div id="errBanner" class="banner err hidden" role="alert"></div>
@@ -101,8 +123,8 @@ button.repeatbig{width:100%;min-height:62px;font-size:19px;font-weight:700;backg
 <button class="choice" id="recordSource" type="button"><span class="ico">🎙</span><span>Eigene Aufnahme<small>Eine Quelle direkt aufnehmen und auf Wunsch speichern</small></span></button>
 <button class="choice" id="practice" type="button"><span class="ico">♫</span><span>Übungston<small>Zum Testen des Ablaufs</small></span></button>
 <div id="pvHome"></div>
-<div id="preview" class="preview hidden"><h3 id="pvHead">Vorschau: erst anhören</h3><span class="pvmeta"><b id="pvName">-</b><span id="pvInfo" class="tiny"></span></span><button id="pvPlay" class="pvplay" type="button">Anhören</button><div class="progress" id="pvSeek" title="Antippen zum Springen"><span id="pvBar"></span></div><div class="roundlabel"><span id="pvTime">00:00</span><span id="pvTotal">00:00</span></div><div class="sl" id="pvPosRow"><div class="slh"><span>📍 Ab welcher Stelle üben?</span><b id="v_pos">00:00</b></div><input type="range" class="bigrange" id="r_pos" min="0" max="0" step="1" value="0" aria-label="Startstelle fürs Training (Minuten:Sekunden)"><p class="tiny" style="margin:6px 0 0">Regler schieben, mit „Anhören“ prüfen, dann:</p><button type="button" id="pvFromHere" class="primary mainbtn">🎯 Ab hier trainieren</button></div><div class="pvrow hidden" id="pvExtra"><button type="button" id="pvBack">↺ 15 s</button><button type="button" id="pvFwd">15 s ↻</button><button type="button" id="pvTrain" class="primary">Training ab hier</button></div></div>
-<div class="sl" id="quickSegRow"><div class="slh"><span>✂️ Stücklänge</span><b id="v_quick"></b></div><input type="range" class="bigrange" id="r_quick" min="1" max="30" step="1" aria-label="Stücklänge in Sekunden"></div>
+<div id="preview" class="preview hidden"><h3 id="pvHead">Vorschau: erst anhören</h3><span class="pvmeta"><b id="pvName">-</b><span id="pvInfo" class="tiny"></span></span><button id="pvPlay" class="pvplay" type="button">Nur A–B anhören</button><div class="progress" id="pvSeek" title="Antippen zum Springen"><span id="pvBar"></span></div><div class="roundlabel"><span id="pvTime">00:00</span><span id="pvTotal">00:00</span></div><div class="sl" id="pvPosRow"><div class="slh"><span>📍 Ab welcher Stelle üben?</span><b id="v_pos">00:00</b></div><input type="range" class="bigrange" id="r_pos" min="0" max="0" step="1" value="0" aria-label="Startstelle fürs Training (Minuten:Sekunden)"><p class="tiny" style="margin:6px 0 0">Stelle grob wählen. Darunter A und B genau auf das Wort setzen. „Anhören“ spielt nur A–B. Dann:</p><button type="button" id="pvFromHere" class="primary mainbtn">🎯 Ab hier trainieren</button></div><div id="abHome"></div><div class="pvrow hidden" id="pvExtra"><button type="button" id="pvBack">↺ 15 s</button><button type="button" id="pvFwd">15 s ↻</button><button type="button" id="pvTrain" class="primary">Training ab hier</button></div></div>
+<div id="writeHome"></div><div class="sl" id="quickSegRow"><div class="slh"><span>✂️ Stücklänge</span><b id="v_quick"></b></div><input type="range" class="bigrange" id="r_quick" min="1" max="30" step="1" aria-label="Stücklänge in Sekunden"></div>
 <div class="sl"><div class="slh"><span>🔁 Wie oft anhören <small>vor dem Nachsprechen</small></span><b id="v_quickListen"></b></div><input type="range" class="bigrange" id="r_quickListen" min="1" max="10" step="1" aria-label="Wie oft das Stück vor dem Nachsprechen abgespielt wird"></div>
 <button class="primary mainbtn" id="start" disabled>Training starten →</button>
 </div>
@@ -118,6 +140,7 @@ button.repeatbig{width:100%;min-height:62px;font-size:19px;font-weight:700;backg
 <input type="range" class="bigrange" id="r_rec" min="1" max="60" step="1" aria-label="Aufnahmelänge in Sekunden"></div>
 <div class="sl"><div class="slh"><span>Pause vor deiner Stimme</span><b id="v_p2"></b></div><input type="range" class="bigrange" id="r_p2" min="0" max="10" step="1" aria-label="Pause vor deiner Stimme in Sekunden"></div>
 <label class="setchk"><input type="checkbox" id="set_autoNext"> Danach automatisch zum nächsten Stück</label>
+<p class="tiny" id="autoNextHint" style="margin:6px 0 0">Im Wort-Modus (wenn du A und B selbst auf ein Wort setzt) springt Echo nie von allein weiter.</p>
 <label class="setchk"><input type="checkbox" id="set_repeatOrig"> Original nach deiner Stimme nochmals spielen</label>
 <button type="button" id="setReset" style="margin-top:10px">Zurücksetzen (5 s · 1× · 3 s · Sprechzeit wie Stück · 3 s)</button>
 </details>
@@ -145,6 +168,7 @@ button.repeatbig{width:100%;min-height:62px;font-size:19px;font-weight:700;backg
 </details></div>
 <div class="card"><h2>Sprachbefehle (optional)</h2><p class="status">Sage während der Runde: <b>„Pause“</b>, <b>„Fortsetzen“</b>, <b>„Wiederholen“</b> oder <b>„Weiter“</b> (springt zum nächsten Stück; während deiner Aufnahme nur per Taste). Sie bleibt auch während deiner Aufnahme aktiv. Stört sie auf deinem Gerät die Aufnahme, schaltet Echo sie dort automatisch aus – <b>Pause</b> per Taste geht immer.</p><button id="voiceBtn" class="primary mainbtn">🎙 Sprachsteuerung einschalten</button><p class="tiny" id="voiceStatus">Optional. Die Tasten funktionieren immer.</p></div>
 <div class="controls"><button id="stopBtn">Training beenden</button><button id="startRound">Runde starten</button><button id="toHF" class="wide" type="button">🚲 Freihändig (grosse Ansicht)</button></div>
+<div id="abTrainSlot"></div><div id="writeTrainSlot"></div>
 <div id="ctlBar"><button id="repeatBtn" class="big" type="button">🔁 Wiederholen</button><button id="pauseBtn" class="big primary" type="button">Ⅱ Pause</button><button id="prevBtn" type="button">⏮ Zurück</button><button id="nextBtn" type="button">⏭ Nächste</button></div>
 </section>
 <section id="done" class="hidden"><div class="hero"><div class="wave">✓</div><h1>Gut gemacht.</h1><p id="doneText">Training abgeschlossen.</p><button class="primary mainbtn" id="backHome">Zur Startseite</button></div><div class="card"><h2>Aufnahmen auf diesem Gerät</h2><div id="storageWarn" class="tiny hidden"></div><div id="savedList" class="status">Deine Aufnahmen erscheinen hier.</div></div></section>
@@ -169,8 +193,27 @@ button.repeatbig{width:100%;min-height:62px;font-size:19px;font-weight:700;backg
 <div id="mHelp" class="mhelp hidden"></div>
 <div class="mbtns"><button id="mCancel" type="button">Abbrechen</button><button id="mOk" class="primary" type="button">Speichern</button></div>
 </div></div>
-<footer class="footer">Echo · Mobil · Offline · Deine Daten bleiben bei dir</footer>
+<div id="abCard" class="abcard hidden">
+<div class="slh"><span>🎯 Nur dieses Stück</span><b class="abTimes">00:00.0 – 00:00.0</b></div>
+<p class="abhint" id="abWordNote">Zum Wort-Modus A und B auf das Wort ziehen. Dann springt Echo nicht von allein weiter.</p>
+<div class="abwave"><canvas id="abWave" class="abCanvas" width="640" height="96" aria-label="Wellenform mit Anfang A und Ende B"></canvas></div>
+<div class="abzoom"><button type="button" id="abZoomIn">🔍 Näher</button><button type="button" id="abZoomOut">Weiter</button><button type="button" id="abZoomFull">Ganze Datei</button></div>
+<div class="abrow"><button type="button" id="abSetA">A setzen</button><button type="button" id="abSetB">B setzen</button><button type="button" id="abListen" class="primary">▶ Nur A–B anhören</button></div>
+<div class="abfine"><div class="blk"><b>A ± 0,1 s</b><div class="row"><button type="button" id="abAMinus">− 0,1 s</button><button type="button" id="abAPlus">+ 0,1 s</button></div></div>
+<div class="blk"><b>B ± 0,1 s</b><div class="row"><button type="button" id="abBMinus">− 0,1 s</button><button type="button" id="abBPlus">+ 0,1 s</button></div></div></div>
+</div><div id="writeCard" class="card writecard hidden">
+<h2>So schreibt man das</h2>
+<p class="status" id="writeStatus">Nach dem Anhören erscheint hier, wie das Stück geschrieben wird. Du kannst es immer selbst ändern.</p>
+<label class="wlab" for="writeSrc">In der Lernsprache<small>So schreibt man das Wort oder den Satz, der gerade wiederholt wird</small></label>
+<textarea id="writeSrc" class="wfield" rows="2" placeholder="Wort oder Satz in der Lernsprache" autocomplete="off" autocapitalize="off"></textarea>
+<label class="wlab" for="writeDe">Auf Deutsch<small>Die Bedeutung auf Deutsch</small></label>
+<textarea id="writeDe" class="wfield" rows="2" placeholder="Deutsche Übersetzung" autocomplete="off"></textarea>
+<button type="button" id="writeAgain" class="mainbtn" style="margin-top:12px">Erneut erkennen</button>
+<p class="tiny">Wenn die Erkennung danebenliegt, einfach selbst korrigieren. Echo merkt sich den Text für dieses Stück auf diesem Gerät. Die Modelle werden nur bei Bedarf einmal geladen (kostenlos, ohne Konto) und laufen danach offline.</p>
+</div><footer class="footer">Echo · Mobil · Offline · Deine Daten bleiben bei dir</footer>
 </main>
+<script src="js/ab-loop.js"></script>
+<script src="js/writeout.js"></script>
 <script src="convert.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -196,7 +239,7 @@ try{voiceEnabled=!!SpeechRecognitionAPI&&localStorage.getItem('echo.voice')==='1
 const sourceAudio=$('sourceAudio'),myPlayback=$('myPlayback'),listPlayer=new Audio();
 
 /* ---------- Anzeige-Helfer ---------- */
-function show(id){['home','lib','train','done','hf'].forEach(x=>$(x).classList.toggle('hidden',x!==id));try{window.scrollTo(0,0)}catch(e){}
+function show(id){['home','lib','train','done','hf'].forEach(x=>$(x).classList.toggle('hidden',x!==id));try{window.scrollTo(0,0)}catch(e){}try{placeAbWrite()}catch(e){}
   const slot=$(id==='lib'?'libViewSlot':'libHomeSlot');if(!slot.contains($('libList'))){slot.append($('libMsg'),$('libList'))}
   $('libBtn').classList.toggle('hidden',!(id==='home'||id==='done'));
   syncVoice();if(id==='home'||id==='lib'){try{renderLibrary()}catch(e){}}if(id==='lib'){try{renderRecordings()}catch(e){}}}
@@ -274,7 +317,7 @@ function setSource(file,kind='file',known=0,onReady,onFail){
   a.src=sourceUrl;
   function ready(d){
     if(!d||!isFinite(d)){srcMsg('Die Länge dieser Datei konnte nicht ermittelt werden.');if(onFail){const f=onFail;onFail=null;onReady=null;f(new Error('Länge unbekannt'))}return}
-    sourceDuration=d;calcParts();
+    sourceDuration=d;calcParts();try{resetLoop();setLoopFromStart(0,false);abView={start:0,end:d};placeAbWrite();decodeSourceFull();loadWriteFields()}catch(e){}
     if(kind!=='lib')$('fileInfo').textContent=`${file.name||'Aufnahme'} · ${formatTime(d)} · ${parts} Stücke`;$('start').disabled=kind==='lib';pvShow(file,kind,d);if(onReady){const f=onReady;onReady=null;onFail=null;f(d)}}
   // MediaRecorder-WebM meldet in Chrome duration=Infinity: ans Ende springen, damit die echte Länge berechnet wird
   function fixDuration(known){let done=false;const fin=()=>{if(done)return;done=true;a.removeEventListener('timeupdate',onT);const d=isFinite(a.duration)&&a.duration>0?a.duration:known;try{a.currentTime=0}catch(e){}ready(d)};const onT=()=>{if(isFinite(a.duration))fin()};a.addEventListener('timeupdate',onT);try{a.currentTime=1e7}catch(e){}setTimeout(fin,2500)}
@@ -282,10 +325,10 @@ function setSource(file,kind='file',known=0,onReady,onFail){
 $('uploadBtn').onclick=()=>{try{$('audioFile').click()}catch(e){$('fileInfo').textContent='Die Dateiauswahl lässt sich in diesem Browser nicht öffnen. Bitte in Chrome oder Safari öffnen.'}};
 $('audioFile').addEventListener('change',e=>{let f=(e.target.files||[])[0];try{e.target.value=''}catch(_){}if(f)addFile(f)});
 /* Vorschau-Player (Quelle anhören, bevor das Training startet) */
-function pvUpdate(){const d=sourceDuration||0,t=sourceAudio.currentTime||0;$('pvTime').textContent=formatTime(t);$('pvBar').style.width=(d?Math.min(100,t/d*100):0)+'%';$('pvPlay').textContent=sourceAudio.paused?'Anhören':'Pause';posSync()}
+function pvUpdate(){const d=sourceDuration||0,t=sourceAudio.currentTime||0;$('pvTime').textContent=formatTime(t);$('pvBar').style.width=(d?Math.min(100,t/d*100):0)+'%';if(!abPreviewing)$('pvPlay').textContent=sourceAudio.paused?'Nur A–B anhören':'Pause';posSync()}
 ['play','pause','ended','timeupdate','seeked'].forEach(ev=>sourceAudio.addEventListener(ev,pvUpdate));
 sourceAudio.addEventListener('ended',()=>{if(!running&&!shadow){try{sourceAudio.currentTime=0}catch(e){}}});
-$('pvPlay').onclick=()=>{if(running)return;if(sourceAudio.paused){if(sourceKind==='lib'){listenMode=true;touchLastUsed()}const p=sourceAudio.play();if(p&&p.catch)p.catch(()=>{$('fileInfo').textContent='Wiedergabe nicht möglich. Bitte erneut tippen oder eine andere Datei wählen.'})}else sourceAudio.pause()};
+$('pvPlay').onclick=()=>{if(running)return;if(typeof previewPlayAB==='function'){previewPlayAB();return}if(sourceAudio.paused){if(sourceKind==='lib'){listenMode=true;touchLastUsed()}const p=sourceAudio.play();if(p&&p.catch)p.catch(()=>{$('fileInfo').textContent='Wiedergabe nicht möglich. Bitte erneut tippen oder eine andere Datei wählen.'})}else sourceAudio.pause()};
 function pvShow(file,kind,d){const name=kind==='lib'&&currentMeta?currentMeta.name:kind==='mic'?'Eigene Aufnahme':kind==='practice'?'Übungston':(file.name||'Audiodatei');$('pvName').textContent=name;$('pvInfo').textContent=`${formatTime(d)}, ${parts} ${parts===1?'Stück':'Stücke'} zu je ${SEGMENT_SECONDS} s`;$('pvTotal').textContent=formatTime(d);
   $('pvHead').textContent=kind==='lib'?'Anhören':'Vorschau: erst anhören';$('pvExtra').classList.toggle('hidden',kind!=='lib');placePreview();if(kind!=='lib')$('preview').classList.remove('hidden');pvUpdate()}
 function placePreview(){const pv=$('preview');let slot=null;if(sourceKind==='lib'&&currentAudioId!=null)slot=document.querySelector('.aitem[data-id="'+currentAudioId+'"] .aslot');if(!slot)slot=$('pvHome');if(sourceKind==='lib'&&slot===$('pvHome')){pv.classList.add('hidden')}if(pv.parentNode!==slot)slot.appendChild(pv)}
@@ -298,8 +341,8 @@ let posDrag=false;
 function posMax(){return Math.max(0,Math.floor((sourceDuration||0)-1))}
 function posSync(){const r=$('r_pos');if(!r)return;const d=sourceDuration||0;r.max=posMax();if(!posDrag){r.value=Math.min(posMax(),Math.floor(sourceAudio.currentTime||0));fillRange(r);$('v_pos').textContent=formatTime(+r.value)+' / '+formatTime(d)}}
 $('r_pos').addEventListener('input',()=>{posDrag=true;fillRange($('r_pos'));$('v_pos').textContent=formatTime(+$('r_pos').value)+' / '+formatTime(sourceDuration||0)});
-$('r_pos').addEventListener('change',()=>{posDrag=false;if(running||!sourceDuration)return;try{sourceAudio.currentTime=+$('r_pos').value}catch(e){}posTick(true);posSync()});
-$('pvFromHere').onclick=()=>{if(!sourceFile||!sourceDuration)return;posDrag=false;startTraining(partAt(+$('r_pos').value))};
+$('r_pos').addEventListener('change',()=>{posDrag=false;if(running||!sourceDuration)return;try{sourceAudio.currentTime=+$('r_pos').value}catch(e){}if(typeof setLoopFromStart==='function'&&!loopCustom)setLoopFromStart(+$('r_pos').value,false);posTick(true);posSync()});
+$('pvFromHere').onclick=()=>{if(!sourceFile||!sourceDuration)return;posDrag=false;if(typeof setLoopFromStart==='function'&&!loopCustom)setLoopFromStart(+$('r_pos').value,false);startTraining(partAt(+$('r_pos').value))};
 $('practice').onclick=()=>{let sr=22050,dur=SEGMENT_SECONDS*2,buf=new Float32Array(sr*dur);for(let i=0;i<buf.length;i++){let t=i/sr;buf[i]=.16*Math.sin(2*Math.PI*(220+45*Math.sin(t*2))*t)*(Math.sin(t*2)>0?1:.5)}let wav=makeWav(buf,sr);setSource(new File([wav],'Uebungston.wav',{type:'audio/wav'}),'practice',dur)};
 function makeWav(samples,sr){let b=new ArrayBuffer(44+samples.length*2),v=new DataView(b);function s(o,t){for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}s(0,'RIFF');v.setUint32(4,36+samples.length*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,samples.length*2,true);for(let i=0,o=44;i<samples.length;i++,o+=2){let x=Math.max(-1,Math.min(1,samples[i]));v.setInt16(o,x<0?x*32768:x*32767,true)}return b}
 
@@ -369,7 +412,7 @@ function hideVoiceBtnSafe(){try{$('playVoiceBtn').classList.add('hidden')}catch(
 let recDoneSig=null;
 function showRecDone(on){try{$('recDoneBtn').classList.toggle('hidden',!on);$('hfRecDone').classList.toggle('hidden',!on)}catch(e){}}
 function recDone(){if(recDoneSig&&running){if(paused)setPaused(false);recDoneSig.finish=true}}
-function cancelRound(){recDoneSig=null;showRecDone(false);stageToken++;running=false;paused=false;activeCtl=null;try{if(typeof stopManual==='function')stopManual()}catch(e){}sourceAudio.pause();if(myPlayback.getAttribute('src')!==SILENT_URL)myPlayback.pause();stopMyVoice();hideVoiceBtnSafe();if(actx&&actx.state==='suspended'){try{actx.resume().catch(()=>{})}catch(e){}}setPauseUI()}
+function cancelRound(){recDoneSig=null;showRecDone(false);stageToken++;running=false;paused=false;activeCtl=null;try{if(typeof stopManual==='function')stopManual()}catch(e){}try{if(typeof stopAbPreview==='function')stopAbPreview()}catch(e){}try{exactGen++}catch(e){}sourceAudio.pause();if(myPlayback.getAttribute('src')!==SILENT_URL)myPlayback.pause();stopMyVoice();hideVoiceBtnSafe();if(actx&&actx.state==='suspended'){try{actx.resume().catch(()=>{})}catch(e){}}setPauseUI()}
 /* ---------- Vergleich Original / deine Stimme (grobe Schätzung, komplett lokal) ---------- */
 const CMP_FPS=20,CMP_SR=8000,PITCH_MIN=70,PITCH_MAX=400;
 let cmpJob=null,cmpResult=null,cmpOpen=true;
@@ -516,24 +559,31 @@ $('cmpDetails').addEventListener('toggle',()=>{cmpOpen=$('cmpDetails').open;if(c
 /* ---------- Ablauf einer Runde ----------
    Reihenfolge (einstellbar): Original → Pause → Signalton → Aufnahme → Pause → deine Stimme → (Original nochmals) → nächstes Stück */
 async function playSource(token){
-  const start=partStart(currentPart),end=partEnd(currentPart);
+  const start=(typeof loopStart==='function'?loopStart():partStart(currentPart)),end=(typeof loopEnd==='function'?loopEnd():partEnd(currentPart));
   if(start>=sourceDuration){finish();return false}
-  segLen=Math.max(1,end-start);$('partLen').textContent=Math.round(segLen)+' Sekunden';
+  segLen=Math.max(0.05,end-start);$('partLen').textContent=(segLen>=1?Math.round(segLen)+' Sekunden':Math.round(segLen*10)/10+' Sekunden');
   try{sourceAudio.currentTime=start}catch(e){}
   // Das gleiche Stück S.listen-mal abspielen (1–10). Danach folgen Pause/Signalton/Aufnahme genau einmal (siehe runRound).
   // Abbruch (Wiederholen/Nächste/Stopp/neue Runde) ändert stageToken → stage() liefert false → Schleife endet sofort.
   const n=clampListen(S.listen);
   for(let i=0;i<n;i++){
     if(token!==stageToken)return false;
-    try{sourceAudio.pause();sourceAudio.currentTime=start}catch(e){}
-    activeCtl=elCtl(sourceAudio);
+    const title=n>1?'Original hören '+(i+1)+'/'+n:'Original hören';
     setStatus((canRecord?'Gut zuhören.':'Nur Anhören möglich. '+CAP_TEXT)+(n>1?' ('+(i+1)+' von '+n+')':''));
-    playMedia(sourceAudio);
-    const ok=await stage(segLen*1000,token,n>1?'Original hören '+(i+1)+'/'+n:'Original hören');
+    let used=null;
+    if(typeof playExactRange==='function')used=await playExactRange(token,start,end,title);
     if(token!==stageToken)return false;              // abgebrochene Runde: Audio gehört schon der neuen Runde
-    sourceAudio.pause();activeCtl=null;
-    if(!ok)return false;
-    if(i<n-1&&!(await stage(400,token,'Original hören '+(i+2)+'/'+n)))return false; // kurze Lücke zwischen Wiederholungen
+    if(used===true){ /* sample-genau über Web Audio, nur A–B */ }
+    else{
+      try{sourceAudio.pause();sourceAudio.currentTime=start}catch(e){}
+      activeCtl=elCtl(sourceAudio);
+      playMedia(sourceAudio);
+      const ok=await stage(segLen*1000,token,title);
+      if(token!==stageToken)return false;
+      sourceAudio.pause();activeCtl=null;
+      if(!ok)return false;
+    }
+    if(i<n-1&&!(await stage(400,token,n>1?'Original hören '+(i+2)+'/'+n:title)))return false; // kurze Lücke zwischen Wiederholungen
   }
   return true;
 }
@@ -789,7 +839,7 @@ async function playMy(token){
 }
 async function replayOriginal(token){
   if(!S.repeatOrig)return true;
-  const start=partStart(currentPart),end=partEnd(currentPart),len=Math.max(1,end-start);
+  const start=(typeof loopStart==='function'?loopStart():partStart(currentPart)),end=(typeof loopEnd==='function'?loopEnd():partEnd(currentPart)),len=Math.max(0.05,end-start);
   try{sourceAudio.currentTime=start}catch(e){}
   activeCtl=elCtl(sourceAudio);setStatus('Zum Vergleich: das Original noch einmal.');
   playMedia(sourceAudio);
@@ -805,7 +855,8 @@ const MAN_LABEL={orig:'Original anhören',voice:'Meine Stimme anhören',both:'Be
 function stopManual(){manualToken++;manualKind=null;try{sourceAudio.pause()}catch(e){}if(!running){try{myPlayback.pause()}catch(e){}}const b=manualButtons();for(const k in b){b[k].textContent=MAN_LABEL[k];b[k].disabled=!!running||(k!=='orig'&&!voicePrep)}}
 function waitUntil(token,test,maxMs){return new Promise(res=>{const t0=performance.now(),iv=setInterval(()=>{if(token!==manualToken){clearInterval(iv);res(false)}else if(test()||performance.now()-t0>maxMs){clearInterval(iv);res(true)}},100)})}
 async function manualOriginal(token){
-  const start=partStart(currentPart),end=partEnd(currentPart);
+  const start=(typeof loopStart==='function'?loopStart():partStart(currentPart)),end=(typeof loopEnd==='function'?loopEnd():partEnd(currentPart));
+  if(typeof playExactRange==='function'){const used=await playExactRange(token,start,end,'Original anhören');if(used===true)return true}
   try{sourceAudio.currentTime=start}catch(e){}
   try{await sourceAudio.play()}catch(e){setStatus('Wiedergabe nicht möglich: '+voiceErrText(e));return false}
   const ok=await waitUntil(token,()=>sourceAudio.currentTime>=end-0.05||sourceAudio.ended,(end-start+2)*1000);
@@ -852,8 +903,8 @@ function setPauseUI(){
 }
 function doPause(){if(shadow){if(sourceAudio.paused){const p=sourceAudio.play();if(p&&p.catch)p.catch(()=>{})}else sourceAudio.pause();setPauseUI();return}if(running)setPaused(!paused);else doNext()}
 function doRepeat(){if(shadow){seekShadow(currentPart);return}runRound()}
-function doNext(){if(shadow){if(currentPart<parts-1)seekShadow(currentPart+1);return}if(currentPart<parts-1){currentPart++;runRound()}else finish()}
-function doPrev(){if(shadow){seekShadow(Math.max(0,currentPart-1));return}currentPart=Math.max(0,currentPart-1);runRound()}
+function doNext(){if(shadow){if(currentPart<parts-1)seekShadow(currentPart+1);return}if(typeof isWordMode==='function'&&isWordMode()&&typeof EchoAB!=='undefined'){const n=EchoAB.nextLoop(loopA,loopB,sourceDuration);if(n.a===loopA&&n.b===loopB){finish();return}applyLoop(n,true);currentPart=partAt(loopA);runRound();return}if(currentPart<parts-1){currentPart++;if(typeof setLoopFromStart==='function')setLoopFromStart(partStart(currentPart),false);runRound()}else finish()}
+function doPrev(){if(shadow){seekShadow(Math.max(0,currentPart-1));return}if(typeof isWordMode==='function'&&isWordMode()&&typeof EchoAB!=='undefined'){applyLoop(EchoAB.prevLoop(loopA,loopB,sourceDuration),true);currentPart=partAt(loopA);runRound();return}currentPart=Math.max(0,currentPart-1);if(typeof setLoopFromStart==='function')setLoopFromStart(partStart(currentPart),false);runRound()}
 function idle(err){
   running=false;paused=false;activeCtl=null;
   $('startRound').disabled=false;$('nextBtn').disabled=false;$('repeatBtn').disabled=false;setPauseUI();
@@ -870,9 +921,9 @@ async function runRound(){
   roundVoice=null;
   $('startRound').disabled=true;$('nextBtn').disabled=false;$('repeatBtn').disabled=false;updateNext();setPauseUI();
   const pl=`Stück ${currentPart+1} von ${parts}`;$('partLabel').textContent=pl;$('hfPart').textContent=pl;$('partLen').textContent=SEGMENT_SECONDS+' Sekunden';setTimer(SEGMENT_SECONDS);
-  try{$('trainName').textContent=(currentMeta&&sourceKind==='lib'?currentMeta.name+' · ':'')+'ab '+formatTime(partStart(currentPart))+' von '+formatTime(sourceDuration);$('hfName').textContent=currentMeta&&sourceKind==='lib'?currentMeta.name:'Echo';savePos(partStart(currentPart),false)}catch(e){}
+  try{$('trainName').textContent=(currentMeta&&sourceKind==='lib'?currentMeta.name+' · ':'')+'ab '+formatTime((typeof loopStart==='function'?loopStart():partStart(currentPart)))+' von '+formatTime(sourceDuration);$('hfName').textContent=currentMeta&&sourceKind==='lib'?currentMeta.name:'Echo';savePos(partStart(currentPart),false)}catch(e){}
   syncVoice();
-  try{$('compareCard').classList.add('hidden');$('afterCard').classList.add('hidden');$('muteHint').classList.add('hidden');hideVoiceBtn();cmpResult=null;startCmpJob(token)}catch(e){}
+  try{$('compareCard').classList.add('hidden');$('afterCard').classList.add('hidden');$('muteHint').classList.add('hidden');hideVoiceBtn();cmpResult=null;startCmpJob(token);placeAbWrite();syncAbUi();setTimeout(()=>{try{runWriteout(false)}catch(e){}},400)}catch(e){}
   const steps=[playSource,
     t=>pauseStage(t,S.p1,'Gleich bist du dran – nach dem Signalton nachsprechen.'),
     recordSelf,
@@ -883,7 +934,7 @@ async function runRound(){
     if(token!==stageToken)return;      // abgebrochen / neue Runde
     if(!ok){idle(true);if(handsFree)hfRetryLater(token);return}   // Fehler (z. B. Mikrofon)
   }
-  if(S.autoNext||handsFree){
+  if((S.autoNext||handsFree)&&!(typeof isWordMode==='function'&&isWordMode())){
     if(currentPart>=parts-1){savePos(sourceDuration,true);finish();return}
     setStage('Nächstes Stück');setStatus('Weiter geht’s …');
     const ok=await stage(600,token,'Nächstes Stück');if(!ok||token!==stageToken)return;
@@ -897,6 +948,9 @@ async function startTraining(part,opts={}){
   if(!sourceFile||!sourceDuration)return;try{listPlayer.pause();sourceAudio.pause()}catch(e){}
   listenMode=false;handsFree=!!opts.hf;shadow=false;shadowAuto=false;
   currentPart=Math.max(0,Math.min(parts-1,part||0));sessionCount=0;sessionActive=true;
+  if(typeof setLoopFromStart==='function'&&!loopCustom)setLoopFromStart(partStart(currentPart),false);
+  else if(typeof loopStart==='function')currentPart=partAt(loopStart());
+  try{placeAbWrite();syncAbUi()}catch(e){}
   if(!handsFree||$('hfWake').checked)keepAwake();
   show(handsFree?'hf':'train');hfMode();mediaSessionOn();refreshSegUI();
   if(canRecord){try{setStage('Mikrofon wird vorbereitet');setStatus('Bitte erlaube Echo das Mikrofon, falls das iPhone fragt.');await ensureMic()}catch(e){}}
@@ -966,6 +1020,317 @@ function mediaSessionOn(){
 function mediaSessionOff(){if(!('mediaSession'in navigator))return;['play','pause','nexttrack','previoustrack'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}})}
 
 
+/* ---------- A-B-Loop und Schrifterkennung (UI) ---------- */
+let sourceBuf=null,sourceChan=null,sourceSr=0,sourceBufOff=0,sourceBufEnd=0,loopA=0,loopB=0,loopCustom=false,abView={start:0,end:1},abPlayhead=-1,abDrag=null,abPreviewing=false,abPrevGen=0,exactNode=null,exactGen=0,writeKey='',writeTimer=null,writeBusy=0;
+
+function isWordMode(){return!!loopCustom}
+function loopStart(){return(typeof EchoAB!=='undefined'?EchoAB.clampLoop(loopA,loopB,sourceDuration||0).a:partStart(currentPart))}
+function loopEnd(){return(typeof EchoAB!=='undefined'?EchoAB.clampLoop(loopA,loopB,sourceDuration||0).b:partEnd(currentPart))}
+function applyLoop(r,custom){if(!r)return;loopA=r.a;loopB=r.b;if(custom)loopCustom=true;syncAbUi()}
+function setLoopFromStart(t,custom){const r=EchoAB.defaultLoop(t,SEGMENT_SECONDS,sourceDuration||0);if(!custom&&loopCustom){loopA=r.a;if(loopB<=loopA)loopB=r.b}else{loopA=r.a;loopB=r.b;if(!custom)loopCustom=false}syncAbUi()}
+function resetLoop(){loopCustom=false;setLoopFromStart(0,false);abView={start:0,end:Math.max(1,sourceDuration||1)};sourceBuf=null;sourceChan=null;sourceSr=0;sourceBufOff=0;sourceBufEnd=0}
+
+function placeAbWrite(){
+  const trainOn=sessionActive&&$('train')&&!$('train').classList.contains('hidden');
+  const ab=$('abCard'),wr=$('writeCard');
+  const abSlot=trainOn?$('abTrainSlot'):$('abHome');
+  const wrSlot=trainOn?$('writeTrainSlot'):$('writeHome');
+  if(ab&&abSlot&&ab.parentNode!==abSlot)abSlot.appendChild(ab);
+  if(wr&&wrSlot&&wr.parentNode!==wrSlot)wrSlot.appendChild(wr);
+  const show=!!(sourceFile&&sourceDuration);
+  if(ab)ab.classList.toggle('hidden',!show);
+  if(wr)wr.classList.toggle('hidden',!show);
+}
+
+function syncAbUi(){
+  if(typeof EchoAB==='undefined')return;
+  const r=EchoAB.clampLoop(loopA,loopB,sourceDuration||0);loopA=r.a;loopB=r.b;
+  const txt=EchoAB.formatFine(loopA)+' – '+EchoAB.formatFine(loopB)+'  ·  '+((loopB-loopA)>=1?((loopB-loopA).toFixed(1).replace('.',','))+' s':Math.round((loopB-loopA)*1000)+' ms');
+  document.querySelectorAll('.abTimes').forEach(e=>{e.textContent=txt});
+  const note=$('abWordNote');if(note){note.textContent=loopCustom?'Wort-Modus: nur dieses Stück, kein automatisches Weiter.':'Zum Wort-Modus A und B auf das Wort ziehen. Dann springt Echo nicht von allein weiter.';note.classList.toggle('on',!!loopCustom)}
+  try{if(!running)$('partLen').textContent=EchoAB.formatFine(loopB-loopA).replace(/^00:/,'')+' s'}catch(e){}
+  fillAbView();drawAb();loadWriteFields();
+}
+
+function fillAbView(){
+  const d=sourceDuration||0;if(!(d>0))return;
+  if(!(abView.end>abView.start))abView={start:0,end:d};
+  if(loopA<abView.start||loopB>abView.end){
+    const mid=(loopA+loopB)/2,span=Math.max(2,Math.min(d,(loopB-loopA)*6));
+    abView=EchoAB.zoomView(mid-span/2,mid+span/2,d,1,mid);
+  }
+}
+
+function drawAb(){
+  document.querySelectorAll('canvas.abCanvas').forEach(drawAbOn);
+}
+function drawAbOn(cv){
+  if(!cv)return;
+  const cssW=cv.clientWidth||cv.width||320,cssH=cv.clientHeight||96;
+  const ratio=Math.min(2,window.devicePixelRatio||1);
+  const w=Math.max(8,Math.round(cssW*ratio)),h=Math.max(8,Math.round(cssH*ratio));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const g=cv.getContext('2d');if(!g)return;
+  g.clearRect(0,0,w,h);g.fillStyle='#0d0f11';g.fillRect(0,0,w,h);
+  const d=sourceDuration||0,vs=abView.start,ve=abView.end;
+  if(!(d>0)||!(ve>vs))return;
+  const pad=18*ratio,inner=Math.max(8,w-2*pad);
+  const xAt=t=>pad+EchoAB.xFromTime(t,inner,vs,ve);
+  if(sourceChan&&sourceSr){
+    const pk=EchoAB.waveformPeaks(sourceChan,sourceSr,vs,ve,inner);
+    const mid=h/2;
+    g.fillStyle='#e8a04a';
+    g.globalAlpha=0.95;
+    g.beginPath();
+    for(let x=0;x<inner;x++){
+      const y0=mid-pk.max[x]*mid*0.92;
+      if(x===0)g.moveTo(pad+x,y0);else g.lineTo(pad+x,y0);
+    }
+    for(let x=inner-1;x>=0;x--)g.lineTo(pad+x,mid-pk.min[x]*mid*0.92);
+    g.closePath();g.fill();g.globalAlpha=1;
+  }else{
+    g.fillStyle='#2a2f33';g.fillRect(pad,h*0.4,inner,h*0.2);
+  }
+  const xA=xAt(loopA),xB=xAt(loopB);
+  g.fillStyle='rgba(232,160,74,0.18)';g.fillRect(xA,0,Math.max(2,xB-xA),h);
+  function handle(x,label){
+    g.fillStyle='#e8a04a';g.fillRect(x-Math.max(3,3*ratio),0,Math.max(6,6*ratio),h);
+    g.beginPath();g.arc(x,Math.max(16*ratio,18),14*ratio,0,Math.PI*2);g.fill();
+    g.fillStyle='#17130e';g.font='bold '+(16*ratio)+'px Outfit,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(label,x,Math.max(16*ratio,18));
+  }
+  handle(xA,'A');handle(xB,'B');
+  if(abPlayhead>=0){
+    const x=EchoAB.xFromTime(abPlayhead,w,vs,ve);
+    g.strokeStyle='#f6f0e7';g.lineWidth=Math.max(2,2*ratio);g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();
+  }
+}
+
+function hitAb(cv,clientX){
+  const r=cv.getBoundingClientRect();
+  const pad=18,inner=Math.max(8,r.width-2*pad);
+  const t=EchoAB.timeFromX(clientX-r.left-pad,inner,abView.start,abView.end);
+  const xA=pad+EchoAB.xFromTime(loopA,inner,abView.start,abView.end);
+  const xB=pad+EchoAB.xFromTime(loopB,inner,abView.start,abView.end);
+  const x=clientX-r.left,near=28;
+  if(Math.abs(x-xA)<=near||Math.abs(x-xB)<=near)return Math.abs(x-xA)<=Math.abs(x-xB)?'a':'b';
+  return t;
+}
+
+function bindAbCanvas(cv){
+  if(!cv||cv._abBound)return;cv._abBound=true;
+  let ptr=null;
+  const down=e=>{
+    if(!sourceDuration)return;
+    const id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}
+    const h=hitAb(cv,e.clientX);
+    if(h==='a'||h==='b'){ptr={id,which:h};abDrag=h}
+    else{ptr={id,which:Math.abs(h-loopA)<=Math.abs(h-loopB)?'a':'b'};applyLoop(ptr.which==='a'?EchoAB.clampLoop(h,loopB,sourceDuration):EchoAB.clampLoop(loopA,h,sourceDuration),true)}
+    e.preventDefault();
+  };
+  const move=e=>{
+    if(!ptr||e.pointerId!==ptr.id||!sourceDuration)return;
+    const r=cv.getBoundingClientRect();
+    const pad=18,inner=Math.max(8,r.width-2*pad);
+    const t=EchoAB.timeFromX(e.clientX-r.left-pad,inner,abView.start,abView.end);
+    applyLoop(ptr.which==='a'?EchoAB.clampLoop(t,loopB,sourceDuration):EchoAB.clampLoop(loopA,t,sourceDuration),true);
+    e.preventDefault();
+  };
+  const up=e=>{if(ptr&&e.pointerId===ptr.id){ptr=null;abDrag=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}afterLoopChange()}};
+  cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+
+function afterLoopChange(){try{if(!running&&sourceAudio)sourceAudio.currentTime=loopA}catch(e){}loadWriteFields();if(sessionActive&&!running){try{$('trainName').textContent=(currentMeta&&sourceKind==='lib'?currentMeta.name+' · ':'')+'ab '+formatTime(loopA)+' von '+formatTime(sourceDuration)}catch(e){}}}
+
+async function decodeSourceFull(){
+  if(!sourceFile||!sourceDuration)return false;
+  const gen=srcGen,lim=6*60;
+  try{
+    if(sourceDuration>lim){
+      const a=Math.max(0,(abView.start||loopA)-1),b=Math.min(sourceDuration,(abView.end||loopB)+1);
+      const seg=await extractOriginalSegment(sourceFile,a,b);
+      if(gen!==srcGen||!seg||!seg.data)return false;
+      sourceChan=seg.data;sourceSr=seg.sr;sourceBufOff=a;sourceBufEnd=a+seg.data.length/seg.sr;
+      const c=getCtx();if(!c)return false;
+      const buf=c.createBuffer(1,seg.data.length,seg.sr);buf.copyToChannel(seg.data,0);sourceBuf=buf;
+      drawAb();return true;
+    }
+    const ab=await sourceFile.arrayBuffer();if(gen!==srcGen)return false;
+    const raw=await decodeBuf(ab);if(gen!==srcGen)return false;
+    const mono=EchoAB.mixMono(raw);if(!mono)return false;
+    const c=getCtx();if(!c)return false;
+    const buf=c.createBuffer(1,mono.length,raw.sampleRate);buf.copyToChannel(mono,0);
+    sourceBuf=buf;sourceChan=mono;sourceSr=raw.sampleRate;sourceBufOff=0;sourceBufEnd=buf.duration;
+    drawAb();return true;
+  }catch(e){sourceBuf=null;sourceChan=null;return false}
+}
+
+function bufCovers(a,b){return!!sourceBuf&&a>=sourceBufOff-0.02&&b<=sourceBufEnd+0.02}
+
+async function ensureSourceBuf(a,b){
+  if(bufCovers(a,b))return true;
+  if(sourceDuration<=6*60)return decodeSourceFull();
+  const gen=srcGen,pad=1.2,aa=Math.max(0,a-pad),bb=Math.min(sourceDuration,b+pad);
+  try{
+    const seg=await extractOriginalSegment(sourceFile,aa,bb);
+    if(gen!==srcGen||!seg||!seg.data)return false;
+    sourceChan=seg.data;sourceSr=seg.sr;sourceBufOff=aa;sourceBufEnd=aa+seg.data.length/seg.sr;
+    const c=getCtx();if(!c)return false;
+    const buf=c.createBuffer(1,seg.data.length,seg.sr);buf.copyToChannel(seg.data,0);sourceBuf=buf;
+    return true;
+  }catch(e){return false}
+}
+
+async function playExactRange(token,start,end,title){
+  await ensureSourceBuf(start,end);
+  if(!sourceBuf||!bufCovers(start,end))return null;
+  const c=getCtx();if(!c)return null;
+  if(!(await ensureRunning(c,800)))return null;
+  const spec=EchoAB.playSpec(start,end,sourceDuration||sourceBuf.duration+sourceBufOff);
+  if(!(spec.duration>0))return false;
+  if(title)setStage(title);
+  setTimer(spec.duration,spec.duration);
+  const gen=++exactGen;
+  let offset=spec.offset,remaining=spec.duration;
+  function startSrc(){
+    const src=c.createBufferSource(),g=c.createGain();
+    src.buffer=sourceBuf;src.playbackRate.value=1;src.connect(g);g.connect(c.destination);
+    const t0=c.currentTime+0.01;
+    const off=Math.max(0,offset-sourceBufOff);
+    src.start(t0,off,remaining);
+    try{src.stop(t0+remaining)}catch(e){}
+    exactNode={src,g,t0,gen};
+    return t0;
+  }
+  startSrc();
+  activeCtl={
+    pause(){if(!exactNode||exactNode.gen!==gen)return;const used=Math.min(remaining,Math.max(0,c.currentTime-exactNode.t0));remaining-=used;offset+=used;try{exactNode.src.stop()}catch(e){}exactNode=null},
+    resume(){if(remaining>0.01&&token===stageToken&&gen===exactGen)startSrc()}
+  };
+  abPlayhead=start;drawAb();
+  return await new Promise(resolve=>{
+    (function tick(){
+      if(token!==stageToken||gen!==exactGen){try{exactNode&&exactNode.src.stop()}catch(e){}exactNode=null;abPlayhead=-1;resolve(false);return}
+      if(paused){setTimeout(tick,80);return}
+      const used=exactNode?Math.max(0,c.currentTime-exactNode.t0):0;
+      const left=Math.max(0,remaining-used);
+      abPlayhead=offset+used;setTimer(left,spec.duration);drawAb();
+      if(left<=0.008){try{exactNode&&exactNode.src.stop()}catch(e){}exactNode=null;abPlayhead=-1;if(activeCtl&&!activeCtl.el)activeCtl=null;drawAb();resolve(true);return}
+      setTimeout(tick,40);
+    })();
+  });
+}
+
+function stopAbPreview(){
+  abPrevGen++;abPreviewing=false;
+  try{exactNode&&exactNode.src.stop()}catch(e){}
+  exactNode=null;abPlayhead=-1;
+  try{sourceAudio.pause()}catch(e){}
+  const b=$('pvPlay');if(b)b.textContent='Nur A–B anhören';
+  const b2=$('abListen');if(b2)b2.textContent='▶ Nur A–B anhören';
+  drawAb();
+}
+
+async function previewPlayAB(){
+  if(running||!sourceDuration)return;
+  if(abPreviewing){stopAbPreview();return}
+  const start=loopStart(),end=loopEnd(),gen=++abPrevGen;
+  abPreviewing=true;
+  const b=$('pvPlay');if(b)b.textContent='Pause';
+  const b2=$('abListen');if(b2)b2.textContent='Pause';
+  const token=stageToken;
+  let ok=await playExactRange(token,start,end,'');
+  if(ok===null){
+    try{sourceAudio.currentTime=start}catch(e){}
+    try{await sourceAudio.play()}catch(e){stopAbPreview();return}
+    const t0=performance.now();
+    await new Promise(res=>{
+      (function tick(){
+        if(gen!==abPrevGen){res();return}
+        const ct=sourceAudio.currentTime||0;abPlayhead=ct;drawAb();
+        if(sourceAudio.paused||ct>=end-0.01||performance.now()-t0>(end-start+2)*1000){try{sourceAudio.pause()}catch(e){}res();return}
+        setTimeout(tick,40);
+      })();
+    });
+  }
+  if(gen===abPrevGen)stopAbPreview();
+}
+
+function nowPlayhead(){
+  if(abPlayhead>=0)return abPlayhead;
+  try{if(sourceAudio&&!sourceAudio.paused)return sourceAudio.currentTime||loopA}catch(e){}
+  return loopA;
+}
+
+function initAbButtons(){
+  bindAbCanvas($('abWave'));
+  const listen=$('abListen');if(listen)listen.onclick=()=>previewPlayAB();
+  const setA=$('abSetA');if(setA)setA.onclick=()=>{applyLoop(EchoAB.clampLoop(nowPlayhead(),loopB,sourceDuration),true);afterLoopChange()};
+  const setB=$('abSetB');if(setB)setB.onclick=()=>{applyLoop(EchoAB.clampLoop(loopA,Math.max(nowPlayhead(),loopA+EchoAB.MIN),sourceDuration),true);afterLoopChange()};
+  const map=[['abAMinus','a',-EchoAB.FINE],['abAPlus','a',EchoAB.FINE],['abBMinus','b',-EchoAB.FINE],['abBPlus','b',EchoAB.FINE]];
+  map.forEach(([id,which,d])=>{const el=$(id);if(el)el.onclick=()=>{applyLoop(EchoAB.nudge(loopA,loopB,which,d,sourceDuration),true);afterLoopChange()}});
+  const zi=$('abZoomIn');if(zi)zi.onclick=()=>{abView=EchoAB.zoomView(abView.start,abView.end,sourceDuration,0.5,(loopA+loopB)/2);drawAb()};
+  const zo=$('abZoomOut');if(zo)zo.onclick=()=>{abView=EchoAB.zoomView(abView.start,abView.end,sourceDuration,2,(loopA+loopB)/2);drawAb();if(sourceDuration>6*60)decodeSourceFull()};
+  const zf=$('abZoomFull');if(zf)zf.onclick=()=>{abView={start:0,end:Math.max(1,sourceDuration||1)};drawAb();if(sourceDuration>6*60)decodeSourceFull()};
+  const rec=$('writeAgain');if(rec)rec.onclick=()=>runWriteout(true);
+  const src=$('writeSrc'),de=$('writeDe');
+  const save=()=>{if(!writeKey)return;EchoWrite.setNote(writeKey,loopA,loopB,{src:src.value,de:de.value,auto:false});};
+  if(src)src.addEventListener('change',save);if(de)de.addEventListener('change',save);
+  if(src)src.addEventListener('blur',save);if(de)de.addEventListener('blur',save);
+  window.addEventListener('resize',()=>drawAb());
+  try{window.EchoUI={applyLoop:applyLoop,isWordMode:isWordMode,loopStart:loopStart,loopEnd:loopEnd,previewPlayAB:previewPlayAB,runWriteout:runWriteout,get:function(){return{a:loopA,b:loopB,custom:loopCustom,buf:!!sourceBuf,playhead:abPlayhead}}}}catch(e){}
+}
+
+function currentWriteKey(){return EchoWrite.audioKey(currentAudioId,currentMeta&&currentMeta.name||(sourceFile&&sourceFile.name)||'',sourceDuration)}
+
+function loadWriteFields(){
+  if(typeof EchoWrite==='undefined'||!$('writeSrc'))return;
+  writeKey=currentWriteKey();
+  const n=EchoWrite.getNote(writeKey,loopA,loopB);
+  const src=$('writeSrc'),de=$('writeDe'),st=$('writeStatus');
+  if(!n){if(src&&!src.matches(':focus'))src.value='';if(de&&!de.matches(':focus'))de.value='';if(st&&!writeBusy)st.textContent='Nach dem Anhören erscheint hier, wie das Stück geschrieben wird. Du kannst es immer selbst ändern.';return}
+  if(src&&!src.matches(':focus'))src.value=n.src||'';
+  if(de&&!de.matches(':focus'))de.value=n.de||'';
+  if(st&&!writeBusy)st.textContent=n.auto?'Automatisch erkannt – bitte prüfen und bei Bedarf ändern.':'Von dir gespeichert.';
+}
+
+function setWriteStatus(t){const st=$('writeStatus');if(st)st.textContent=t}
+
+async function runWriteout(force){
+  if(typeof EchoWrite==='undefined')return;
+  writeKey=currentWriteKey();
+  const existing=EchoWrite.getNote(writeKey,loopA,loopB);
+  if(!force&&existing&&existing.auto===false&&(existing.src||existing.de)){loadWriteFields();return}
+  if(!force&&existing&&existing.auto&&(existing.src||existing.de)){loadWriteFields();return}
+  if(!sourceChan&&sourceFile)await ensureSourceBuf(loopA,loopB);
+  const samples=sourceChan&&sourceSr?EchoAB.samplesForRange(sourceChan,sourceSr,loopA,loopB):null;
+  if(!samples||!samples.length){setWriteStatus('Die Schrift kann gerade nicht erkannt werden. Bitte das Wort oder den Satz selbst eintragen.');return}
+  const my=++writeBusy;
+  setWriteStatus('Schrifterkennung wird vorbereitet … Einmaliger Download, danach offline.');
+  try{
+    const res=await EchoWrite.recognize(samples,sourceSr,p=>{
+      if(my!==writeBusy)return;
+      if(p&&p.message)setWriteStatus(p.message);
+      else setWriteStatus(EchoWrite.progressDe(p));
+    });
+    if(my!==writeBusy)return;
+    const cur=EchoWrite.getNote(writeKey,loopA,loopB);
+    if(cur&&cur.auto===false&&(cur.src||cur.de)&&!force){loadWriteFields();return}
+    const src=res&&res.src||res&&res.text||'';
+    const de=res&&res.de||'';
+    if(!src){setWriteStatus('Nichts erkannt. Bitte das Wort oder den Satz selbst schreiben – Echo merkt es sich für dieses Stück.');return}
+    EchoWrite.setNote(writeKey,loopA,loopB,{src:src,de:de,lang:res.lang||'',auto:true});
+    const lang=res.lang?EchoWrite.langLabel(res.lang):'';
+    if($('writeSrc'))$('writeSrc').value=src;
+    if($('writeDe'))$('writeDe').value=de;
+    setWriteStatus((lang?'Erkannt ('+lang+'). ':'Erkannt. ')+(de?'Übersetzung steht darunter. ':'Keine automatische Übersetzung für diese Sprache – Deutsch kannst du selbst eintragen.')+'Bitte prüfen.');
+  }catch(e){
+    if(my!==writeBusy)return;
+    setWriteStatus('Erkennung nicht möglich'+(e&&e.message? ' ('+e.message+')':'')+'. Du kannst die Wörter selbst eintragen. Beim ersten Mal braucht es Internet für den Modell-Download.');
+  }finally{if(my===writeBusy)writeBusy=0}
+}
+
+
 /* ---------- Einstellungen ---------- */
 const S_LIM={seg:[1,30],p1:[0,10],rec:[1,30],p2:[0,10]};
 function saveSettings(){try{localStorage.setItem('echo.settings',JSON.stringify(S))}catch(e){}}
@@ -995,10 +1360,11 @@ function changeSeg(sec,restart){
   sec=Math.max(1,Math.min(30,Math.round(sec)));if(sec===SEGMENT_SECONDS)return;
   const at=sessionActive||running?partStart(currentPart):(sourceAudio&&!sourceAudio.paused?sourceAudio.currentTime:partStart(currentPart));
   SEGMENT_SECONDS=sec;currentPart=partAt(at);   // Startstelle bleibt exakt
+  if(typeof setLoopFromStart==='function'&&!loopCustom)setLoopFromStart(typeof loopStart==='function'?loopStart():at,false);
   if(sourceDuration){try{$('pvInfo').textContent=formatTime(sourceDuration)+', '+parts+' '+(parts===1?'Stück':'Stücke')+' à '+sec+' s'}catch(e){}}
   refreshSegUI();
   if(restart&&sessionActive&&!shadow&&running)runRound();
-  else if(sessionActive&&!running){try{$('trainName').textContent=(currentMeta&&sourceKind==='lib'?currentMeta.name+' · ':'')+'ab '+formatTime(partStart(currentPart))+' von '+formatTime(sourceDuration)}catch(e){}}
+  else if(sessionActive&&!running){try{$('trainName').textContent=(currentMeta&&sourceKind==='lib'?currentMeta.name+' · ':'')+'ab '+formatTime((typeof loopStart==='function'?loopStart():partStart(currentPart)))+' von '+formatTime(sourceDuration)}catch(e){}}
 }
 async function saveAudioSeg(id,sec){
   try{const m=(currentMeta&&currentAudioId===id)?currentMeta:await libGet(id);if(!m)return;m.seg=sec;if(currentMeta&&currentAudioId===id)currentMeta.seg=sec;await libPut(Object.assign({},m))}catch(e){}
@@ -1028,6 +1394,7 @@ function segBox(m){
 }
 function updateItemSeg(id,v){document.querySelectorAll('.aitem[data-id="'+id+'"] .aseg').forEach(x=>{const r=x.querySelector('input');r.value=v;fillRange(r);x.querySelector('b').textContent=v+' s'})}
 renderSettings();
+try{initAbButtons()}catch(e){}
 
 /* ---------- Bibliothek-Ansicht ---------- */
 function libTab(t){$('tabAudios').classList.toggle('on',t==='a');$('tabRecs').classList.toggle('on',t==='r');$('paneAudios').classList.toggle('hidden',t!=='a');$('paneRecs').classList.toggle('hidden',t!=='r');try{window.scrollTo(0,0)}catch(e){}}
@@ -1246,11 +1613,11 @@ async function trainAudio(id,fromStart,hf){
 }
 async function listenAudio(id){
   try{
-    libMsg('');if(currentAudioId===id&&sourceKind==='lib'&&listenMode&&!sourceAudio.paused){sourceAudio.pause();return}
+    libMsg('');if(currentAudioId===id&&sourceKind==='lib'&&typeof abPreviewing==='boolean'&&abPreviewing){stopAbPreview();return}
     const m=await loadAudio(id);listenMode=true;
-    const at=m.listenDone?0:(m.listenPos||0);try{sourceAudio.currentTime=Math.min(at,Math.max(0,sourceDuration-0.5))}catch(e){}
-    placePreview();$('preview').classList.remove('hidden');pvUpdate();touchLastUsed();
-    const p=sourceAudio.play();if(p&&p.catch)p.catch(e=>{window.__lastPlayErr=e&&(e.name+': '+e.message);if(!(e&&e.name==='AbortError'))libMsg('Tippe auf „Anhören“, um abzuspielen.')});
+    const at=m.listenDone?0:(m.listenPos||0);try{sourceAudio.pause();sourceAudio.currentTime=Math.min(at,Math.max(0,sourceDuration-0.5))}catch(e){}
+    if(typeof setLoopFromStart==='function')setLoopFromStart(sourceAudio.currentTime||at,false);
+    placePreview();try{placeAbWrite();syncAbUi()}catch(e){}$('preview').classList.remove('hidden');pvUpdate();touchLastUsed();
   }catch(e){libMsg('Dieses Audio lässt sich gerade nicht öffnen ('+(e&&e.message||e)+').','err')}
 }
 function touchLastUsed(){if(!currentMeta)return;currentMeta.lastUsed=Date.now();libPut(Object.assign({},currentMeta)).catch(()=>{})}

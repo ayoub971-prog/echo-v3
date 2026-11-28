@@ -1,9 +1,10 @@
-const CACHE = 'echo-shell-v13';
+const CACHE = 'echo-shell-v14';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
   './fonts/Fraunces-latin.woff2', './fonts/Outfit-latin.woff2',
-  './convert.js', './convert-worker.js', './lame.min.js'
+  './convert.js', './convert-worker.js', './lame.min.js',
+  './js/ab-loop.js', './js/writeout.js'
 ];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE)

@@ -1,10 +1,40 @@
-ECHO – lokaler PWA-Prototyp (Version 5)
-=======================================
+ECHO – lokaler PWA-Prototyp (Version 6, Cache echo-shell-v14)
+===============================================================
+
+Neu in Version 6 (Cache v14)
+- Präzise A-B-Wiederholung: Wellenform mit zwei grossen Griffen A und B (Finger und S Pen), Tasten „A setzen“ / „B setzen“ während des Abspielens, Feinjustierung ±0,1 s, Zoom für etwa 0,05 s Genauigkeit.
+- „Anhören“ spielt ausschliesslich von A bis B, nie den Rest der Datei.
+- Wiedergabe sample-genau über Web Audio (AudioBufferSourceNode.start mit offset und duration), immer normales Tempo – kein Langsam-Modus.
+- Wort-Modus: sobald A oder B selbst gesetzt sind, kein automatisches Springen zum nächsten Stück. „Nächste“ / „Zurück“ bleiben manuell nutzbar.
+- Zwei grosse Felder unter der Wellenform: oben die Schreibweise in der Lernsprache, darunter die deutsche Übersetzung. Automatisch mit kostenlosem On-Device-Modell (transformers.js, Whisper-tiny + Opus-MT, ohne Konto und ohne Schlüssel). Einmaliger Download nur bei Bedarf, mit deutscher Fortschrittsanzeige, danach offline. Bei Fehlschlag sind die Felder von Hand editierbar und pro Stück auf dem Gerät gespeichert.
+- Bisherige Einstellungen (Stücklänge, Wiederholungen, Sprechzeit, Pausen, Startstelle) bleiben erhalten und werden aus localStorage übernommen.
+
+Dateien (ergänzt)
+js/ab-loop.js, js/writeout.js, UEBERGABE.md, tests/ab-loop.js, tests/writeout.js
+
+Tests
+node tests/listen-repeats.js index.html
+node tests/speaking-time.js index.html
+node tests/start-position.js index.html
+node tests/round-cancellation.js index.html
+node tests/ab-loop.js
+node tests/writeout.js
+
+Update-Hinweis
+- Version 6 löscht alte Caches (echo-shell-v13 und früher). Nach dem Hochladen die App einmal online öffnen, dann schliessen und neu öffnen, damit der neue Service Worker aktiv wird.
+
+Grenzen der Schrifterkennung
+- Erstes Laden braucht Internet und lädt das Modell Whisper-tiny (mehrsprachig, typisch rund 40–80 MB inkl. Laufzeit) und bei Bedarf ein Übersetzungsmodell Opus-MT (z. B. en-de, typisch rund 30–50 MB).
+- Unterstützte Automatik-Übersetzung ins Deutsche (sofern das Modell erreichbar ist): Englisch, Französisch, Spanisch, Italienisch, Niederländisch, Portugiesisch, Russisch, Polnisch, Schwedisch, Dänisch, Tschechisch, Ungarisch, Finnisch, Türkisch, Ukrainisch, Rumänisch, Bulgarisch, Griechisch, Arabisch. Andere Sprachen: Schreibweise wird erkannt, Deutsch bitte selbst eintragen.
+- Whisper-tiny ist klein und kann bei kurzen Wörtern, starkem Akzent, Musik oder Rauschen danebenliegen. Deshalb sind beide Felder immer editierbar.
+- Die Modelle kommen von der Hugging-Face-Infrastruktur (kostenlos, ohne Konto). Sie liegen nicht im GitHub-Repo.
+
+
 
 Was enthalten ist
 - Mobile-first Web-App mit dunklem Design und Akzent #e8a04a
 - Grosse Schaltfläche „Audio hochladen“ (mp3, wav, m4a, ogg, aac), Übungston oder eigene Quelle mit dem Mikrofon.
-  Jede Quelle hat eine Vorschau („Anhören“ mit Pause, Dateiname, Dauer, Anzahl 5-s-Stücke), erst danach „Training starten“.
+  Jede Quelle hat eine Vorschau mit Wellenform, A/B-Griffen und „Nur A–B anhören“ (spielt wirklich nur das gewählte Stück). Erst danach „Training starten“ bzw. „Ab hier trainieren“.
   Hochgeladene, geübte und aufgenommene Quellen laufen durch dieselbe Pipeline.
 - 5-Sekunden-Ablauf (Konstante SEGMENT_SECONDS im Quelltext): Original hören -> nachsprechen (automatische Aufnahme) -> Signalton -> 3 s Pause -> eigene Stimme hören.
   Das letzte, kürzere Stück wird passend kurz abgespielt; die Aufnahme dauert dann so lang wie das Stück (mindestens 3 s).
@@ -41,7 +71,7 @@ Was enthalten ist
 - Bildschirm bleibt während der ganzen Trainingssitzung wach (Wake Lock), wird nach App-Wechsel neu angefordert.
 - Offline: Die App-Hülle, Schriften (Fraunces, Outfit lokal in fonts/) und Icons werden beim ersten Laden gecacht.
   Es werden keine externen Adressen mehr geladen.
-- PWA: Manifest, Icons (192, 512, maskable 512, apple-touch-icon 180, SVG), Service Worker echo-shell-v5.
+- PWA: Manifest, Icons (192, 512, maskable 512, apple-touch-icon 180, SVG), Service Worker echo-shell-v14.
 
 Dateien
 index.html, sw.js, manifest.webmanifest, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png,
