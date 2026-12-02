@@ -173,6 +173,37 @@ with sync_playwright() as p:
         return page.evaluate("(()=>{const s=EchoReader.settings(), b=EchoReader.state().book; return {rate:s.rate,pitch:s.pitch,volume:s.volume,voiceKey:s.voiceKey,gapMs:s.gapMs,title:b&&b.meta.title,stored:b&&b.meta.audio};})()")
     paste_book('Buch Alpha', 'Alpha eins. Alpha zwei. Alpha drei.')
     open_book('Buch Alpha')
+    # Stimmen-Schnellwahl in der Lese-Ansicht
+    vn = page.inner_text('#cVoiceName'); vh = page.evaluate("(()=>{const b=document.getElementById('cVoice').getBoundingClientRect(); return {h:b.height, visible:b.top>=0 && b.bottom<=innerHeight+1, label:document.getElementById('cVoice').innerText};})()")
+    check('Knopf «Stimme» ist gross, sichtbar und zeigt den aktuellen Namen', vh['h']>=60 and vh['visible'] and 'Heidi' in vn and 'Stimme' in vh['label'], (vn, vh))
+    page.click('#cVoice'); page.wait_for_selector('#voiceList .pick')
+    names = page.evaluate("[...document.querySelectorAll('#voiceList .pick')].map(b=>b.innerText)")
+    groups = page.evaluate("[...document.querySelectorAll('#voiceList .vgrp')].map(g=>g.textContent)")
+    check('Stimmenliste: Deutsch zuerst, jede Stimme mit Probehören',
+        names[0].startswith('Heidi') and names[1].startswith('Anna') and 'English' in names[2] and groups[0]=='Deutsch'
+        and page.locator('#voiceList [data-preview]').count()==3, (names, groups))
+    check('Aktuelle Stimme ist in der Liste markiert', 'Heidi' in page.locator('#voiceList .pick.on').inner_text())
+    if SHOTS:
+        page.evaluate("document.getElementById('toast').classList.add('hidden')")
+        page.screenshot(path=str(SHOTS / 'phone-08-stimme.png'))
+    key0, name0 = audio_of()['voiceKey'], page.inner_text('#cVoiceName')
+    page.evaluate('window.__spoken.length=0')
+    page.locator('#voiceList [data-preview="de1"]').click()
+    wait_for(page, 'window.__spoken.length>=1')
+    prev = page.evaluate('window.__spoken[0]')
+    check('Probehören in der Liste nutzt genau diese Stimme, ohne die Auswahl zu ändern',
+        prev['voice']=='Anna' and prev['text'].startswith('Hallo') and audio_of()['voiceKey']==key0 and page.inner_text('#cVoiceName')==name0, (prev, audio_of()['voiceKey'], name0))
+    page.click('#shVoice [data-close]')
+    page.evaluate('window.__auto=false; window.__spoken.length=0'); page.click('#play'); wait_for(page, 'window.__spoken.length>=1')
+    page.click('#cVoice'); page.wait_for_selector('#voiceList .pick')
+    page.locator('#voiceList [data-pick="de1"]').click()
+    wait_for(page, "document.getElementById('shVoice').classList.contains('hidden')")
+    wait_for(page, 'window.__spoken.length>=2')
+    spv = page.evaluate('window.__spoken')
+    check('Auswahl gilt sofort ab dem aktuellen Satz und schliesst die Liste',
+        page.inner_text('#cVoiceName')=='Anna' and audio_of()['voiceKey']=='de1' and audio_of()['stored']['voiceKey']=='de1'
+        and spv[-1]['voice']=='Anna' and spv[-1]['text']==spv[0]['text'], (page.inner_text('#cVoiceName'), spv))
+    page.click('#play')  # Pause
     page.click('#cSet'); page.wait_for_selector('#selVoice')
     check('Einstellungen nennen das geöffnete Buch', 'Einstellungen für: Buch Alpha' in page.inner_text('#setFor'), page.inner_text('#setFor'))
     page.select_option('#selVoice', 'de1')

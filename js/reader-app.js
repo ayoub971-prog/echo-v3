@@ -19,7 +19,12 @@
     putMeta(book.meta).catch(function () {});
   }
   function saveAudio() { saveS(); saveBookAudio(); }
+  function currentVoice() { return C.pickVoice(voices, S.voiceKey); }
   function showRate() { $('rateLbl').textContent = C.formatRate(S.rate); }
+  function showVoiceBtn() {
+    var v = currentVoice();
+    $('cVoiceName').textContent = v ? v.voice.name : (voices.length ? 'Stimme wählen' : 'Stimme wird geladen …');
+  }
   function applyBookAudio(meta, announceMissing) {
     var migrated = C.ensureAudio(meta, S);
     S = C.applyAudio(S, meta.audio);
@@ -38,7 +43,7 @@
     meta.audio = stampVoiceName(C.audioOf(S));
     if (migrated || missing) putMeta(meta).catch(function () {});
     saveS();
-    showRate();
+    showRate(); showVoiceBtn();
     $('cLoopBtn').classList.toggle('on', S.loop);
     syncSliders();
     return missing;
@@ -219,6 +224,8 @@
       var o = document.createElement('option'); o.value = v.key; o.textContent = v.label; groups[v.group].appendChild(o);
     });
     if (cur) sel.value = cur.key;
+    showVoiceBtn();
+    if (!$('shVoice').classList.contains('hidden')) renderVoiceList();
     var n = voices.filter(function (v) { return v.de; }).length;
     $('voiceNote').textContent = !synth ? 'Dieses Gerät kann nicht vorlesen (keine Sprachausgabe im Browser).' : !voices.length ? 'Noch keine Stimmen gefunden. Auf manchen Geräten dauert das einen Moment.' :
       n ? n + ' deutsche Stimme' + (n > 1 ? 'n' : '') + ' gefunden. Bessere Stimmen: Android «Einstellungen → Allgemeine Verwaltung → Text-in-Sprache», iPad «Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen».' :
@@ -416,23 +423,64 @@
   $('tPron').onchange = function () { S.pron = this.value; saveS(); speaker.restartIfPlaying(); };
   $('thDark').onclick = function () { S.theme = 'dark'; saveS(); applyTheme(); syncSliders(); };
   $('thLight').onclick = function () { S.theme = 'light'; saveS(); applyTheme(); syncSliders(); };
-  $('selVoice').onchange = function () { S.voiceKey = this.value; saveAudio(); speaker.restartIfPlaying(); };
+  function previewVoice(item) {
+    if (!synth) { toast('Dieses Gerät kann nicht vorlesen.'); return; }
+    if (speaker.state.playing) speaker.pause();
+    try { synth.cancel(); } catch (e) {}
+    setTimeout(function () {
+      var v = item && item.voice, u = new SpeechSynthesisUtterance(C.sampleText(v ? v.lang : 'de-DE'));
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'de-DE';
+      u.rate = S.rate; u.pitch = S.pitch; u.volume = S.volume;
+      window.__echoTestUtt = u;
+      synth.speak(u);
+    }, 60);
+  }
+  function chooseVoice(key) {
+    S.voiceKey = key || '';
+    saveAudio();
+    showVoiceBtn();
+    refreshVoices();
+    speaker.restartIfPlaying();
+  }
+  function renderVoiceList() {
+    var box = $('voiceList'), cur = currentVoice();
+    box.innerHTML = '';
+    if (!voices.length) {
+      box.innerHTML = '<p class="muted">Noch keine Stimmen gefunden. Auf manchen Geräten dauert das einen Moment.</p>';
+      return;
+    }
+    var last = '';
+    voices.forEach(function (v) {
+      if (v.group !== last) { last = v.group; var g = document.createElement('div'); g.className = 'vgrp'; g.textContent = v.group; box.appendChild(g); }
+      var row = document.createElement('div'); row.className = 'vrow';
+      var pick = document.createElement('button'); pick.type = 'button'; pick.className = 'pick' + (cur && cur.key === v.key ? ' on' : '');
+      pick.dataset.pick = v.key;
+      pick.innerHTML = esc(v.voice.name) + '<small>' + esc(String(v.voice.lang || '').replace('_', '-') + (v.voice.localService === false ? ' · online' : '')) + '</small>';
+      var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'preview'; prev.dataset.preview = v.key;
+      prev.setAttribute('aria-label', 'Probehören: ' + v.voice.name); prev.textContent = '▶';
+      row.appendChild(pick); row.appendChild(prev); box.appendChild(row);
+    });
+    var on = box.querySelector('.pick.on'); if (on) setTimeout(function () { on.scrollIntoView({ block: 'nearest' }); }, 30);
+  }
+  $('selVoice').onchange = function () { chooseVoice(this.value); };
   $('cSet').onclick = function () {
     $('setFor').textContent = book ? 'Einstellungen für: ' + book.meta.title : 'Einstellungen für neue Bücher';
     refreshVoices(); syncSliders(); openSheet('shSet');
   };
-  $('btnTest').onclick = function () {
-    if (!synth) { toast('Dieses Gerät kann nicht vorlesen.'); return; }
-    var wasPlaying = speaker.state.playing; if (wasPlaying) speaker.pause();
-    var v = C.pickVoice(voices, S.voiceKey);
-    try { synth.cancel(); } catch (e) {}
-    setTimeout(function () {
-      var u = new SpeechSynthesisUtterance(C.sampleText(v ? v.voice.lang : 'de-DE'));
-      if (v) { u.voice = v.voice; u.lang = v.voice.lang; } else u.lang = 'de-DE';
-      u.rate = S.rate; u.pitch = S.pitch; u.volume = S.volume;
-      window.__echoTestUtt = u;                         // gegen Garbage-Collection (Chrome)
-      synth.speak(u);
-    }, 60);
+  $('btnTest').onclick = function () { previewVoice(currentVoice()); };
+  $('cVoice').onclick = function () {
+    refreshVoices();
+    $('voiceFor').textContent = book ? 'Einstellungen für: ' + book.meta.title + '. Die Auswahl gilt sofort ab dem aktuellen Satz.' : 'Die Auswahl gilt für neue Bücher.';
+    $('voiceListNote').textContent = $('voiceNote').textContent;
+    renderVoiceList(); openSheet('shVoice');
+  };
+  $('voiceList').onclick = function (e) {
+    var prev = e.target.closest('[data-preview]'), pick = e.target.closest('[data-pick]');
+    if (prev) {
+      var item = voices.filter(function (v) { return v.key === prev.dataset.preview; })[0];
+      previewVoice(item); return;
+    }
+    if (pick) { chooseVoice(pick.dataset.pick); closeSheets(); }
   };
 
   /* ---------- Wake Lock, Media Session, Sichtbarkeit ---------- */
@@ -461,7 +509,7 @@
   window.addEventListener('online', net); window.addEventListener('offline', net); net();
 
   /* ---------- Start ---------- */
-  applyTheme(); syncSliders();
+  applyTheme(); syncSliders(); showVoiceBtn();
   if (!synth) banner('Dieses Gerät oder dieser Browser kann nicht vorlesen. Du kannst Bücher speichern, aber nicht abspielen.', true);
   renderLib();
   window.EchoReader = { speaker: speaker, settings: function () { return S; }, openBook: openBook, state: function () { return { book: book, chIdx: chIdx }; }, saveAudio: saveAudio, applyBookAudio: applyBookAudio };

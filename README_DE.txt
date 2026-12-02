@@ -215,3 +215,7 @@ TON PRO BUCH (v16)
 - Jedes Buch merkt sich Stimme, Tempo, Tonhöhe, Lautstärke und Satzpause.
 - In der Lese-Ansicht: grosse Knöpfe «− Tempo» / «Tempo +» mit aktuellem Wert, Änderung gilt sofort.
 - Neue Bücher übernehmen die zuletzt benutzten Werte. Fehlt eine Stimme, nimmt Echo eine deutsche Ersatzstimme.
+
+STIMMEN-SCHNELLWAHL (v17)
+- In der Lese-Ansicht: grosser Knopf «🗣 Stimme» mit dem aktuellen Namen, jederzeit änderbar.
+- Liste mit Deutsch zuerst, Probehören je Stimme. Gilt sofort und wird pro Buch gespeichert.

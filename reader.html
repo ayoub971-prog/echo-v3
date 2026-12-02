@@ -72,6 +72,17 @@ textarea{min-height:140px;resize:vertical}
 .two{display:flex;gap:8px}.two button{flex:1}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(250px + env(safe-area-inset-bottom));z-index:120;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:90vw;font-weight:600;text-align:center}
 body.lib #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+#cVoice{width:100%;min-height:64px;margin-top:8px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:8px 16px;text-align:left;font-weight:700}
+#cVoice .lab{font-size:13px;font-weight:600;color:var(--muted)}
+#cVoiceName{font-size:20px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#text{font-size:var(--fs);line-height:1.65;padding:6px 2px 390px;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(290px + env(safe-area-inset-bottom));z-index:120;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:90vw;font-weight:600;text-align:center}
+.vrow{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.vrow .pick{flex:1;text-align:left;min-height:64px;border-radius:14px;font-weight:600;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+.vrow .pick small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.vrow .pick.on{border-color:var(--accent);background:var(--hl)}
+.vrow .preview{flex:0 0 64px;min-width:64px;min-height:64px;border-radius:14px;padding:6px 4px;font-size:20px}
+.vgrp{margin:14px 0 4px;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.02em}
 @media (min-width:700px){#text{padding-left:12px;padding-right:12px}}
 </style>
 </head>
@@ -108,6 +119,7 @@ body.lib #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 <div id="bar"><div class="in">
 <div id="ptxt"></div><div class="prog"><span id="pfill"></span></div>
 <div class="r2"><button type="button" id="sPrev" aria-label="Satz zurück">◀ Satz</button><button type="button" id="play" class="primary">▶ Vorlesen</button><button type="button" id="sNext" aria-label="Satz vor">Satz ▶</button></div>
+<button type="button" id="cVoice" aria-label="Stimme wählen"><span class="lab">🗣 Stimme</span><span id="cVoiceName">Stimme wählen</span></button>
 <div class="r4"><button type="button" id="rateDown" aria-label="Langsamer">− Tempo</button><div id="rateLbl" aria-live="polite">1,0×</div><button type="button" id="rateUp" aria-label="Schneller">Tempo +</button></div>
 <div class="r3"><button type="button" id="pPrev">⏮ Absatz</button><button type="button" id="pNext">Absatz ⏭</button><button type="button" id="kPrev">⏪ Kapitel</button><button type="button" id="kNext">Kapitel ⏩</button></div>
 </div></div>
@@ -131,6 +143,13 @@ body.lib #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 <button type="button" class="primary" data-close style="width:100%">Fertig</button>
 </div></div>
 
+<div id="shVoice" class="sheet hidden"><div class="box">
+<h2>🗣 Stimme wählen</h2>
+<p class="muted" id="voiceFor" style="margin:0 0 10px">Die Auswahl gilt für dieses Buch und ab dem aktuellen Satz.</p>
+<div id="voiceList" class="list"></div>
+<p class="tiny" id="voiceListNote" style="margin-top:12px"></p>
+<button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button>
+</div></div>
 <div id="shChap" class="sheet hidden"><div class="box"><h2>📑 Kapitel</h2><div id="chapList" class="list"></div><button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button></div></div>
 <div id="shMarks" class="sheet hidden"><div class="box"><h2>📌 Lesezeichen</h2><div id="markList" class="list"></div><button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button></div></div>
 <div id="shSleep" class="sheet hidden"><div class="box"><h2>🌙 Schlaf-Timer</h2><p class="muted" id="sleepInfo">Das Vorlesen hält nach der gewählten Zeit an.</p><div id="sleepList" class="list"></div><button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button></div></div>
