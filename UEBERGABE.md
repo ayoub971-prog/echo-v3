@@ -49,6 +49,8 @@ Eigene Seite, erreichbar über den grossen Knopf «📖 Buch vorlesen» ganz unt
 - **Import:** Text einfügen, `.txt` (UTF-8 oder Windows-1252), `.epub` (entpackt mit `vendor/fflate`, Kapitel aus nav/NCX), `.pdf` mit Textebene (`vendor/pdfjs`, pdf.js 4.10.38 legacy, erst beim ersten PDF geladen, im Service Worker vorgespeichert). Gescannte PDFs ohne Text und DRM-geschützte EPUBs werden mit deutscher Meldung abgelehnt (keine OCR).
 - **Speicher:** IndexedDB `echo-reader` (Stores `books` = Titel/Lesezeichen, `texts` = Sätze/Kapitel). Position pro Buch und Einstellungen in localStorage (`echo.reader.pos`, `echo.reader.settings`). Bestehende Echo-Schlüssel bleiben unberührt.
 - **Android-Eigenheiten, die der Sprecher abfängt:** Chrome bricht lange Utterances ab, deshalb Satz für Satz und lange Sätze in Stücke ≤ 200 Zeichen. Ein Wachhund schaltet bei hängender Ausgabe weiter. «Pause» = abbrechen und den Satz beim Weiterlesen neu beginnen (`pause()` ist auf Android unzuverlässig). Starten nur per Tipp (iOS-Pflicht). Jeder Rückruf ist durch ein Token gegen alte Utterances geschützt.
+- **Ton pro Buch:** Stimme, Tempo, Tonhöhe, Lautstärke und Satzpause werden in der IndexedDB am Buch gespeichert (`meta.audio`). Beim Öffnen gelten die Werte dieses Buchs. Ein neues Buch übernimmt die zuletzt benutzten Werte als Start. Fehlt die gespeicherte Stimme auf dem Gerät, wählt Echo eine deutsche Ersatzstimme und sagt das dezent. In «⚙️ Ton» steht «Einstellungen für: <Buchtitel>». In der Bibliothek sieht man Stimme und Tempo je Buch. Bestehende Bücher ohne diese Felder übernehmen einmal die bisherigen globalen Werte. Schriftgrösse, Hell/Dunkel, Mitscrollen, Wake Lock, Aussprache-Liste und Satz-Schleife bleiben global.
+- **Tempo immer sichtbar:** In der Lese-Ansicht stehen grosse Knöpfe «− Tempo» / «Tempo +» mit dem aktuellen Wert (z. B. «1,2×») fest in der Leiste unter Vorlesen. Eine Änderung gilt sofort ab dem aktuellen Satz und wird am Buch gespeichert.
 - **Funktionen:** Stimmenwahl (Deutsch zuerst, CH vor DE vor AT) mit Probehören, Tempo 0,5–2,0, Tonhöhe, Lautstärke, Pause zwischen Sätzen, Satz 1–5× wiederholen, Satz-Schleife, Satz/Absatz/Kapitel springen, Mitlesen mit Hervorhebung und Mitscrollen, Antippen eines Satzes startet dort, Kapitelliste, Lesezeichen, automatisches Weiterlesen an der letzten Stelle, mehrere Bücher mit Löschen (mit Bestätigung), Schlaf-Timer (15–90 Min. oder Kapitelende), Schriftgrösse, Hell/Dunkel, Fortschritt in Prozent mit Restzeit, Aussprache-Liste (`Wort=Aussprache`), Media-Session-Tasten, Wake Lock.
 - **Service Worker:** `reader.html` und alle Reader-Dateien sind in `CORE`. Der Rückfall bei fehlendem Netz gilt nur noch für Seitenaufrufe (`mode === 'navigate'`); `reader.html` fällt auf `reader.html` zurück, alles andere auf `index.html`. Skripte werden nie durch `index.html` ersetzt.
 
@@ -86,7 +88,7 @@ python3 tests/reader-browser.py
 2. `README_DE.txt` und diese `UEBERGABE.md` nachführen.
 3. Tests aus Abschnitt 6 laufen lassen.
 4. Auf `main` committen und pushen. GitHub Pages stellt die App bereit.
-5. Live einmal hart neu laden, Cache-Name in den DevTools prüfen (`echo-shell-v15`).
+5. Live einmal hart neu laden, Cache-Name in den DevTools prüfen (`echo-shell-v16`).
 
 ## 8. Grenzen
 - Schrifterkennung: siehe README (Downloadgrösse, Sprachen, Qualität von Whisper-tiny).

@@ -210,3 +210,8 @@ BUCH VORLESEN (neu, Version v15)
 - Grenzen: Bei ausgeschaltetem Bildschirm kann das Vorlesen stoppen (Web-Technik). Kein MP3-Export. Gescannte PDFs ohne Text gehen nicht.
 - Bessere Stimme auf dem Samsung: Einstellungen → Allgemeine Verwaltung → Text-in-Sprache → Sprachdaten installieren (siehe UEBERGABE.md).
 - Tests: node tests/reader-core.js und python3 tests/reader-browser.py
+
+TON PRO BUCH (v16)
+- Jedes Buch merkt sich Stimme, Tempo, Tonhöhe, Lautstärke und Satzpause.
+- In der Lese-Ansicht: grosse Knöpfe «− Tempo» / «Tempo +» mit aktuellem Wert, Änderung gilt sofort.
+- Neue Bücher übernehmen die zuletzt benutzten Werte. Fehlt eine Stimme, nimmt Echo eine deutsche Ersatzstimme.

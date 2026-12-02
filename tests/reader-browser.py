@@ -163,6 +163,93 @@ with sync_playwright() as p:
     page.locator('.book', has_text='Mein Text').locator('[data-act=del]').click(); page.click('#cfNo'); check('Löschen abbrechen behält Buch', page.locator('.book', has_text='Mein Text').count() == 1)
     page.locator('.book', has_text='Mein Text').locator('[data-act=del]').click(); page.click('#cfYes'); wait_for(page, "document.querySelectorAll('.book').length===3"); check('Löschen mit Bestätigung entfernt Buch', page.locator('.book', has_text='Mein Text').count() == 0)
 
+    # 3b) Ton-Einstellungen pro Buch
+    def paste_book(title, text):
+        page.click('#btnPaste'); page.fill('#pTitle', title); page.fill('#pText', text); page.click('#pOk'); page.wait_for_selector('.book .t', timeout=5000)
+        wait_for(page, f"Array.from(document.querySelectorAll('.book .t')).some(t=>t.textContent==={title!r})")
+    def lib_line(title):
+        return page.locator('.book').filter(has=page.locator('.t', has_text=title)).locator('.m.audio').inner_text()
+    def audio_of():
+        return page.evaluate("(()=>{const s=EchoReader.settings(), b=EchoReader.state().book; return {rate:s.rate,pitch:s.pitch,volume:s.volume,voiceKey:s.voiceKey,gapMs:s.gapMs,title:b&&b.meta.title,stored:b&&b.meta.audio};})()")
+    paste_book('Buch Alpha', 'Alpha eins. Alpha zwei. Alpha drei.')
+    open_book('Buch Alpha')
+    page.click('#cSet'); page.wait_for_selector('#selVoice')
+    check('Einstellungen nennen das geöffnete Buch', 'Einstellungen für: Buch Alpha' in page.inner_text('#setFor'), page.inner_text('#setFor'))
+    page.select_option('#selVoice', 'de1')
+    setr('#rRate', 1.5); setr('#rPitch', 0.8); setr('#rVol', 0.5); setr('#rGap', 500)
+    page.click('#shSet [data-close]')
+    check('Tempo-Anzeige zeigt 1,5×', page.inner_text('#rateLbl') == '1,5×', page.inner_text('#rateLbl'))
+    rh = page.evaluate("(()=>{const b=document.getElementById('rateUp').getBoundingClientRect(), l=document.getElementById('rateLbl').getBoundingClientRect(); return {bh:b.height, visible:b.bottom<=innerHeight+1 && b.top>=0 && l.bottom<=innerHeight+1};})()")
+    check('Tempo −/+ ist gross (≥ 60 px) und immer sichtbar', rh['bh'] >= 60 and rh['visible'], rh)
+    # Änderung wirkt sofort ab dem aktuellen Satz
+    page.evaluate('window.__auto=false; window.__spoken.length=0'); page.click('#play')
+    wait_for(page, 'window.__spoken.length>=1')
+    page.click('#rateUp'); wait_for(page, 'window.__spoken.length>=2')
+    sp = page.evaluate('window.__spoken')
+    check('Tempo-Änderung gilt sofort ab dem aktuellen Satz', abs(sp[-1]['rate'] - 1.6) < 0.01 and sp[-1]['text'] == sp[0]['text'], sp)
+    page.click('#play')  # Pause
+    a = audio_of(); check('Buch Alpha speichert Stimme, Tempo, Tonhöhe, Lautstärke, Pause',
+        a['voiceKey']=='de1' and a['rate']==1.6 and a['pitch']==0.8 and a['volume']==0.5 and a['gapMs']==500 and a['stored']['voiceKey']=='de1', a)
+    page.click('#toLib'); page.wait_for_selector('.book')
+    check('Bibliothek zeigt Stimme und Tempo von Alpha', 'Anna' in lib_line('Buch Alpha') and '1,6×' in lib_line('Buch Alpha'), lib_line('Buch Alpha'))
+    paste_book('Buch Beta', 'Beta eins. Beta zwei. Beta drei.')
+    check('Neues Buch übernimmt zuletzt benutzte Werte', 'Anna' in lib_line('Buch Beta') and '1,6×' in lib_line('Buch Beta'), lib_line('Buch Beta'))
+    open_book('Buch Beta')
+    b0 = audio_of(); check('Beta startet mit Alpha-Werten', b0['voiceKey']=='de1' and b0['rate']==1.6 and b0['pitch']==0.8, b0)
+    page.click('#cSet'); page.select_option('#selVoice', 'ch1'); setr('#rRate', 0.8); setr('#rPitch', 1.2); setr('#rVol', 1); setr('#rGap', 0); page.click('#shSet [data-close]')
+    check('Beta hat eigene Werte', audio_of()['voiceKey']=='ch1' and audio_of()['rate']==0.8)
+    page.click('#toLib'); page.wait_for_selector('.book')
+    open_book('Buch Alpha'); a2 = audio_of()
+    check('Alpha behält seine Werte nach Wechsel zu Beta', a2['voiceKey']=='de1' and a2['rate']==1.6 and a2['pitch']==0.8 and a2['volume']==0.5 and a2['gapMs']==500, a2)
+    if SHOTS:
+        page.evaluate("document.getElementById('toast').classList.add('hidden')")
+        page.screenshot(path=str(SHOTS / 'phone-06-tempo.png'))
+        page.click('#cSet'); page.screenshot(path=str(SHOTS / 'phone-07-einstellungen-buch.png')); page.click('#shSet [data-close]')
+    page.click('#toLib'); page.wait_for_selector('.book')
+    if SHOTS: page.screenshot(path=str(SHOTS / 'phone-05-bibliothek-ton.png'))
+    # Nach Neuladen dieselben Werte
+    page.reload(); page.wait_for_selector('.book')
+    check('Nach Neuladen: Bibliothek zeigt weiter Stimme und Tempo', 'Anna' in lib_line('Buch Alpha') and '1,6×' in lib_line('Buch Alpha') and 'Heidi' in lib_line('Buch Beta') and '0,8×' in lib_line('Buch Beta'), lib_line('Buch Alpha')+' | '+lib_line('Buch Beta'))
+    open_book('Buch Alpha'); ra = audio_of(); page.click('#toLib'); page.wait_for_selector('.book')
+    open_book('Buch Beta'); rb = audio_of()
+    check('Nach Neuladen: Alpha und Beta haben jeweils ihre Stimme und ihr Tempo',
+        ra['voiceKey']=='de1' and ra['rate']==1.6 and ra['pitch']==0.8 and ra['gapMs']==500 and rb['voiceKey']=='ch1' and rb['rate']==0.8 and rb['pitch']==1.2, (ra, rb))
+    page.click('#toLib'); page.wait_for_selector('.book')
+    # Migration: Buch ohne audio-Feld übernimmt die letzten globalen Werte (Beta: Heidi 0,8)
+    page.evaluate("""async () => {
+      const db = await new Promise((res, rej) => { const r = indexedDB.open('echo-reader', 1); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      await new Promise((res, rej) => {
+        const t = db.transaction('books', 'readwrite'), st = t.objectStore('books');
+        st.getAll().onsuccess = ev => {
+          const m = ev.target.result.find(x => x.title === 'Buch Alpha');
+          delete m.audio; st.put(m);
+        };
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+    }""")
+    page.reload(); page.wait_for_selector('.book')
+    check('Migriertes Buch übernimmt zuletzt benutzte Werte in der Bibliothek', 'Heidi' in lib_line('Buch Alpha') and '0,8×' in lib_line('Buch Alpha'), lib_line('Buch Alpha'))
+    # Fehlende Stimme
+    page.evaluate("""async () => {
+      const db = await new Promise((res, rej) => { const r = indexedDB.open('echo-reader', 1); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      await new Promise((res, rej) => {
+        const t = db.transaction('books', 'readwrite'), st = t.objectStore('books');
+        st.getAll().onsuccess = ev => {
+          const m = ev.target.result.find(x => x.title === 'Buch Beta');
+          m.audio = Object.assign({}, m.audio, { voiceKey: 'gibt-es-nicht', voiceName: 'Alte Stimme' });
+          st.put(m);
+        };
+        t.oncomplete = res; t.onerror = () => rej(t.error);
+      });
+    }""")
+    page.reload(); page.wait_for_selector('.book')
+    open_book('Buch Beta')
+    toast_txt = page.evaluate("document.getElementById('toast').textContent")
+    miss = audio_of()
+    check('Fehlende Stimme: deutsche Ersatzstimme und dezente Meldung',
+        miss['voiceKey']=='ch1' and 'nicht da' in toast_txt and 'Heidi' in toast_txt, (miss['voiceKey'], toast_txt))
+    page.click('#toLib'); page.wait_for_selector('.book')
+
     # 4) Service Worker / Offline
     ctrl = wait_for(page, "navigator.serviceWorker.controller!==null", 10000)
     if not ctrl: page.reload(); ctrl = wait_for(page, "navigator.serviceWorker.controller!==null", 10000)
@@ -170,12 +257,13 @@ with sync_playwright() as p:
     cached = page.evaluate("caches.keys().then(async ks=>{const c=await caches.open(ks.find(k=>k.startsWith('echo-shell')));return (await c.keys()).map(r=>new URL(r.url).pathname.split('/').pop())})")
     for f in ['reader.html', 'reader-core.js', 'reader-import.js', 'reader-app.js', 'fflate.min.js', 'index.html', 'ab-loop.js']: check('Vorgespeichert: ' + f, f in cached or (f == 'index.html' and '' in cached), cached)
     check('PDF-Bibliothek vorgespeichert', 'pdf.min.mjs' in cached and 'pdf.worker.min.mjs' in cached, cached)
+    nbooks = page.locator('.book').count()
     ctx.set_offline(True)
     page.goto(URL + 'reader.html'); page.wait_for_selector('#btnAdd')
-    check('Offline: reader.html bleibt reader.html (nicht index.html)', page.title().startswith('Echo – Buch vorlesen') and page.locator('.book').count() == 3, page.title())
+    check('Offline: reader.html bleibt reader.html (nicht index.html)', page.title().startswith('Echo – Buch vorlesen') and page.locator('.book').count() == nbooks, (page.title(), page.locator('.book').count(), nbooks))
     js = page.evaluate("fetch('js/reader-core.js').then(r=>r.text())"); check('Offline: Skripte sind Skripte (kein index.html-Ersatz)', js.startswith('/*') and 'EchoReaderCore' in js)
-    miss = page.evaluate("fetch('js/gibt-es-nicht.js').then(r=>r.status+':'+(r.headers.get('content-type')||'')).catch(e=>'fehler')"); check('Offline: fehlende Datei liefert Fehler statt index.html', miss == 'fehler' or not miss.startswith('200'), miss)
-    page.set_input_files('#file', str(FX / 'testbuch.pdf')); wait_for(page, "document.querySelectorAll('.book').length===4", 20000); check('Offline: PDF-Import funktioniert dank Vorspeicher', page.locator('.book').count() == 4, banner(page))
+    missfile = page.evaluate("fetch('js/gibt-es-nicht.js').then(r=>r.status+':'+(r.headers.get('content-type')||'')).catch(e=>'fehler')"); check('Offline: fehlende Datei liefert Fehler statt index.html', missfile == 'fehler' or not missfile.startswith('200'), missfile)
+    page.set_input_files('#file', str(FX / 'testbuch.pdf')); wait_for(page, f"document.querySelectorAll('.book').length==={nbooks+1}", 20000); check('Offline: PDF-Import funktioniert dank Vorspeicher', page.locator('.book').count() == nbooks + 1, banner(page))
     page.goto(URL); page.wait_for_selector('#readerLink'); check('Offline: Echo-Hauptseite lädt', page.is_visible('#readerLink'))
     page.click('#readerLink'); page.wait_for_selector('#btnAdd'); check('Offline: Knopf öffnet Vorleser', True)
     open_book('Bello'); page.click('#play'); wait_for(page, 'window.__spoken.length>=1'); check('Offline: Vorlesen läuft', len(spoken(page)) >= 1)

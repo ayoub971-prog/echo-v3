@@ -120,4 +120,28 @@ t('Sprecher: Schlaf-Timer im Satz-Ereignis hält vor dem Sprechen an', () => {
   sp.play(); r.advance(50); r.finish(); r.advance(100);
   assert.deepStrictEqual(r.log, ['Eins.']); assert(!sp.state.playing);
 });
+
+t('Ton pro Buch: nur Stimme/Tempo/Tonhöhe/Lautstärke/Pause, Anzeige bleibt global', () => {
+  const a = C.audioOf({ rate: 1.5, pitch: 0.8, volume: 0.4, voiceKey: 'de1', gapMs: 200, voiceName: 'Anna', theme: 'light', font: 40, loop: true });
+  assert.deepStrictEqual({ rate: a.rate, pitch: a.pitch, volume: a.volume, voiceKey: a.voiceKey, gapMs: a.gapMs, voiceName: a.voiceName },
+    { rate: 1.5, pitch: 0.8, volume: 0.4, voiceKey: 'de1', gapMs: 200, voiceName: 'Anna' });
+  assert.strictEqual(a.theme, undefined);
+  const s = C.applyAudio({ theme: 'light', font: 30, rate: 1, wake: false }, { rate: 1.5, voiceKey: 'x' });
+  assert.strictEqual(s.theme, 'light'); assert.strictEqual(s.font, 30); assert.strictEqual(s.rate, 1.5); assert.strictEqual(s.wake, false);
+  assert.strictEqual(C.formatRate(1.2), '1,2×'); assert.strictEqual(C.formatAudioLine(a), 'Anna · 1,5×');
+  assert.strictEqual(C.formatAudioLine({ rate: 0.8 }), '0,8×');
+});
+t('Bestehende Bücher übernehmen globale Werte, gesetzte Werte bleiben', () => {
+  const m = { title: 'Alt' }; assert.strictEqual(C.ensureAudio(m, { rate: 1.2, voiceKey: 'k', voiceName: 'Heidi' }), true);
+  assert.strictEqual(m.audio.rate, 1.2); assert.strictEqual(m.audio.voiceName, 'Heidi');
+  const m2 = { audio: { rate: 0.8, voiceKey: 'a', voiceName: 'Anna' } }; assert.strictEqual(C.ensureAudio(m2, { rate: 2 }), false);
+  assert.strictEqual(m2.audio.rate, 0.8); assert.strictEqual(m2.audio.voiceName, 'Anna');
+});
+t('Fehlende Stimme: deutsche Ersatzstimme, nur wenn wirklich nicht da', () => {
+  const list = C.sortVoices([{ name: 'Anna', lang: 'de-DE', voiceURI: 'de1', localService: true }, { name: 'Heidi', lang: 'de-CH', voiceURI: 'ch1', localService: true }]);
+  assert.strictEqual(C.resolveVoice(list, 'de1').fallback, false);
+  assert.strictEqual(C.resolveVoice(list, '').fallback, false);
+  const miss = C.resolveVoice(list, 'weg');
+  assert.strictEqual(miss.fallback, true); assert.strictEqual(miss.item.key, 'ch1'); // CH zuerst
+});
 console.log('\n' + n + ' Tests bestanden');

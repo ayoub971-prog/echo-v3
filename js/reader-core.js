@@ -237,9 +237,37 @@
     return api;
   }
 
+  /* ---- Ton pro Buch: Stimme, Tempo, Tonhöhe, Lautstärke, Satzpause ---- */
+  function formatRate(r) {
+    r = +r; if (!isFinite(r)) r = 1;
+    return r.toFixed(2).replace(/0$/, '').replace('.', ',') + '×';
+  }
+  function audioOf(s) {
+    var c = clampSettings(s || {}), out = { rate: c.rate, pitch: c.pitch, volume: c.volume, voiceKey: c.voiceKey, gapMs: c.gapMs };
+    var n = s && s.voiceName != null ? String(s.voiceName).replace(/\s+/g, ' ').trim() : '';
+    if (n) out.voiceName = n.slice(0, 80);
+    return out;
+  }
+  function applyAudio(settings, audio) { return clampSettings(Object.assign({}, settings || {}, audioOf(audio || {}))); }
+  function ensureAudio(meta, last) {
+    meta = meta || {};
+    var migrated = !meta.audio;
+    meta.audio = audioOf(migrated ? last : meta.audio);
+    return migrated;
+  }
+  function resolveVoice(list, savedKey) {
+    var item = pickVoice(list, savedKey), exact = !!(savedKey && list && Array.prototype.some.call(list, function (v) { return v.key === savedKey; }));
+    return { item: item, fallback: !!(savedKey && !exact) };
+  }
+  function formatAudioLine(audio) {
+    audio = audioOf(audio || {});
+    return (audio.voiceName ? audio.voiceName + ' · ' : '') + formatRate(audio.rate);
+  }
+
   var api = { splitSentences: splitSentences, chunkSentence: chunkSentence, parsePron: parsePron, applyPron: applyPron, buildBook: buildBook, wordsOf: wordsOf,
     cumWords: cumWords, remainingSec: remainingSec, formatRemaining: formatRemaining, percent: percent, chapterOf: chapterOf, chapterRange: chapterRange,
     paraStartOf: paraStartOf, paraPrev: paraPrev, paraNext: paraNext, sortVoices: sortVoices, pickVoice: pickVoice, voiceKey: voiceKey, sampleText: sampleText,
+    formatRate: formatRate, audioOf: audioOf, applyAudio: applyAudio, ensureAudio: ensureAudio, resolveVoice: resolveVoice, formatAudioLine: formatAudioLine,
     DEF: DEF, clampSettings: clampSettings, sleepDue: sleepDue, createSpeaker: createSpeaker, CAP: CAP };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EchoReaderCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

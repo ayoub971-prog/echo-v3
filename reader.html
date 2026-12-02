@@ -52,8 +52,8 @@ h2{font:600 22px Fraunces,serif;margin:0 0 10px}
 .prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 8px}.prog span{display:block;height:100%;width:0;background:var(--accent)}
 .r2{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}.r2 button{min-height:60px;font-size:18px}.r2 #play{font-size:21px;min-height:64px}
 .r3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.r3 button{min-height:48px;font-size:13px;padding:6px 2px;border-radius:14px}
-.r4{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:8px}.r4 button{min-height:50px;font-size:17px}
-#rateLbl{display:flex;align-items:center;justify-content:center;font:600 22px Fraunces,serif;color:var(--accent)}
+.r4{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin-top:8px;align-items:stretch}.r4 button{min-height:64px;font-size:20px;font-weight:700;white-space:nowrap}
+#rateLbl{display:flex;align-items:center;justify-content:center;min-width:5.2em;font:700 32px/1 Fraunces,serif;color:var(--accent)}
 /* Sheets */
 .sheet{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .sheet .box{width:100%;max-width:720px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -108,14 +108,15 @@ body.lib #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 <div id="bar"><div class="in">
 <div id="ptxt"></div><div class="prog"><span id="pfill"></span></div>
 <div class="r2"><button type="button" id="sPrev" aria-label="Satz zurück">◀ Satz</button><button type="button" id="play" class="primary">▶ Vorlesen</button><button type="button" id="sNext" aria-label="Satz vor">Satz ▶</button></div>
+<div class="r4"><button type="button" id="rateDown" aria-label="Langsamer">− Tempo</button><div id="rateLbl" aria-live="polite">1,0×</div><button type="button" id="rateUp" aria-label="Schneller">Tempo +</button></div>
 <div class="r3"><button type="button" id="pPrev">⏮ Absatz</button><button type="button" id="pNext">Absatz ⏭</button><button type="button" id="kPrev">⏪ Kapitel</button><button type="button" id="kNext">Kapitel ⏩</button></div>
-<div class="r4"><button type="button" id="rateDown" aria-label="Langsamer">− Tempo</button><div id="rateLbl">1,0×</div><button type="button" id="rateUp" aria-label="Schneller">Tempo +</button></div>
 </div></div>
 </section>
 </main>
 
 <div id="shSet" class="sheet hidden"><div class="box">
 <h2>⚙️ Ton und Anzeige</h2>
+<p id="setFor" class="muted" style="margin:0 0 12px">Einstellungen für dieses Buch.</p>
 <div class="sl"><div class="slh"><span>Stimme</span></div><select id="selVoice" aria-label="Stimme"></select><div class="two" style="margin-top:8px"><button type="button" id="btnTest" class="primary">▶ Probehören</button></div><p class="tiny" id="voiceNote"></p></div>
 <div class="sl"><div class="slh"><span>Geschwindigkeit</span><b id="vRate"></b></div><input type="range" id="rRate" min="0.5" max="2" step="0.05" aria-label="Geschwindigkeit"></div>
 <div class="sl"><div class="slh"><span>Tonhöhe</span><b id="vPitch"></b></div><input type="range" id="rPitch" min="0.5" max="2" step="0.05" aria-label="Tonhöhe"></div>

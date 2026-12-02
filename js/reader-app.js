@@ -8,6 +8,41 @@
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var S = C.clampSettings(lsGet(SK, {}));
   function saveS() { lsSet(SK, S); }
+  function stampVoiceName(audio) {
+    var v = C.pickVoice(voices, audio.voiceKey);
+    if (v) audio.voiceName = v.voice.name;
+    return audio;
+  }
+  function saveBookAudio() {
+    if (!book) return;
+    book.meta.audio = stampVoiceName(C.audioOf(S));
+    putMeta(book.meta).catch(function () {});
+  }
+  function saveAudio() { saveS(); saveBookAudio(); }
+  function showRate() { $('rateLbl').textContent = C.formatRate(S.rate); }
+  function applyBookAudio(meta, announceMissing) {
+    var migrated = C.ensureAudio(meta, S);
+    S = C.applyAudio(S, meta.audio);
+    var missing = false;
+    if (voices.length) {
+      var r = C.resolveVoice(voices, S.voiceKey);
+      if (r.fallback) {
+        S.voiceKey = r.item ? r.item.key : '';
+        missing = true;
+        if (announceMissing) {
+          var name = r.item ? r.item.voice.name : 'eine deutsche Stimme';
+          toast('Die gespeicherte Stimme ist auf diesem Gerät nicht da. Echo nimmt «' + name + '».', 4500);
+        }
+      }
+    }
+    meta.audio = stampVoiceName(C.audioOf(S));
+    if (migrated || missing) putMeta(meta).catch(function () {});
+    saveS();
+    showRate();
+    $('cLoopBtn').classList.toggle('on', S.loop);
+    syncSliders();
+    return missing;
+  }
   var synth = window.speechSynthesis || null;
   var book = null, cum = [], chIdx = -1, spans = [], curEl = null, voices = [], sleep = { mode: 'off' }, sleepTimer = null, wakeLock = null, lastSaveT = 0;
   var toastT = null, loading = false;
@@ -108,7 +143,10 @@
     list.forEach(function (m) {
       var cw = m.cum || [0], i = (pos[m.id] && pos[m.id].i) || 0, tot = cw[cw.length - 1], p = Math.min(100, tot ? Math.round((cw[Math.min(cw.length - 1, Math.floor(i / (m.cumStep || 1)))] / tot) * 100) : 0);
       var el = document.createElement('div'); el.className = 'book'; el.dataset.id = m.id;
-      el.innerHTML = '<div class="t">' + esc(m.title) + '</div><div class="m">' + m.count + ' Sätze · ' + m.chapters + ' Kapitel · ' + esc(C.formatRemaining(tot / 150 * 60)) + ' · ' + p + ' % gelesen' + (m.id === last ? ' · zuletzt gelesen' : '') + '</div><div class="bar0"><span style="width:' + p + '%"></span></div>' +
+      var migrated = C.ensureAudio(m, S), nv = C.pickVoice(voices, m.audio.voiceKey);
+      if (nv && m.audio.voiceName !== nv.voice.name) { m.audio.voiceName = nv.voice.name; migrated = true; }
+      if (migrated) putMeta(m).catch(function () {});
+      el.innerHTML = '<div class="t">' + esc(m.title) + '</div><div class="m">' + m.count + ' Sätze · ' + m.chapters + ' Kapitel · ' + esc(C.formatRemaining(tot / 150 * 60)) + ' · ' + p + ' % gelesen' + (m.id === last ? ' · zuletzt gelesen' : '') + '</div><div class="m audio">' + esc(C.formatAudioLine(m.audio)) + '</div><div class="bar0"><span style="width:' + p + '%"></span></div>' +
         '<div class="brow"><button type="button" class="primary" data-act="open">' + (i > 0 ? '▶ Weiterlesen' : '▶ Lesen') + '</button><button type="button" data-act="del" aria-label="Löschen">🗑 Löschen</button></div>';
       box.appendChild(el);
     });
@@ -131,7 +169,7 @@
     var b = C.buildBook(raw);
     if (!b.sent.length) throw Object.assign(new Error('Es wurde kein lesbarer Text gefunden.'), { code: 'EMPTY' });
     var id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), cw = C.cumWords(b.sent);
-    var meta = { id: id, title: (b.title || 'Ohne Titel').slice(0, 120), added: Date.now(), opened: 0, count: b.sent.length, chapters: b.chapters.length, cum: [0, cw[cw.length - 1]], bookmarks: [] };
+    var meta = { id: id, title: (b.title || 'Ohne Titel').slice(0, 120), added: Date.now(), opened: 0, count: b.sent.length, chapters: b.chapters.length, cum: [0, cw[cw.length - 1]], bookmarks: [], audio: stampVoiceName(C.audioOf(S)) };
     meta.cumStep = 20; meta.cum = cw.filter(function (_, k) { return k % 20 === 0 || k === cw.length - 1; });
     await putBook(meta, { id: id, sent: b.sent, paras: b.paras, chapters: b.chapters });
     return meta;
@@ -186,7 +224,8 @@
       n ? n + ' deutsche Stimme' + (n > 1 ? 'n' : '') + ' gefunden. Bessere Stimmen: Android «Einstellungen → Allgemeine Verwaltung → Text-in-Sprache», iPad «Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen».' :
       'Keine deutsche Stimme gefunden. Bitte in den Geräte-Einstellungen eine deutsche Stimme installieren (siehe Anleitung in der Übergabe).';
   }
-  if (synth) { refreshVoices(); if (synth.addEventListener) synth.addEventListener('voiceschanged', refreshVoices); else synth.onvoiceschanged = refreshVoices; setTimeout(refreshVoices, 600); }
+  function onVoices() { refreshVoices(); if (book) applyBookAudio(book.meta, !book._voiceChecked); if (book) book._voiceChecked = true; }
+  if (synth) { refreshVoices(); if (synth.addEventListener) synth.addEventListener('voiceschanged', onVoices); else synth.onvoiceschanged = onVoices; setTimeout(onVoices, 600); }
 
   function sentenceEl(i) { var c = book && book.chapters[chIdx]; return c ? spans[i - c.start] : null; }
   function renderChapter(c) {
@@ -251,13 +290,15 @@
     if (!r.meta || !r.text) { banner('Das Buch wurde nicht gefunden.', true); renderLib(); return; }
     book = { meta: r.meta, sent: r.text.sent, paras: r.text.paras, chapters: r.text.chapters };
     paraSet = new Set(book.paras); cum = C.cumWords(book.sent); chIdx = -1;
-    r.meta.opened = Date.now(); putMeta(r.meta).catch(function () {});
+    r.meta.opened = Date.now();
+    applyBookAudio(r.meta, true);
+    if (voices.length) book._voiceChecked = true;
+    putMeta(r.meta).catch(function () {});
     $('rtitle').textContent = '📖 ' + r.meta.title;
     history.pushState({ reading: 1 }, '');
     showRead(); sleepOff();
     var i = Math.min(getPos(id), book.sent.length - 1);
     loading = true; speaker.load(book.sent, i); loading = false;
-    $('cLoopBtn').classList.toggle('on', S.loop); $('rateLbl').textContent = fmt(S.rate, 2).replace(/0$/, '') + '×';
     setTimeout(function () { var el = sentenceEl(i); if (el) scrollTo(el); }, 30);
   }
   window.addEventListener('popstate', function () { if (book) showLib(); });
@@ -281,7 +322,7 @@
   $('kPrev').onclick = function () { chapterJump(-1); };
   $('kNext').onclick = function () { chapterJump(1); };
   function setRate(v) {
-    S.rate = Math.round(Math.max(0.5, Math.min(2, v)) * 20) / 20; saveS(); $('rateLbl').textContent = fmt(S.rate, 2).replace(/0$/, '') + '×';
+    S.rate = Math.round(Math.max(0.5, Math.min(2, v)) * 20) / 20; saveAudio(); showRate();
     $('rRate').value = S.rate; syncSliders(); if (book) updateProgress(speaker.state.index); speaker.restartIfPlaying();
   }
   $('rateDown').onclick = function () { setRate(S.rate - 0.1); };
@@ -363,11 +404,11 @@
     $('kScroll').checked = S.autoscroll; $('kWake').checked = S.wake; $('tPron').value = S.pron;
     $('thDark').classList.toggle('primary', S.theme === 'dark'); $('thLight').classList.toggle('primary', S.theme === 'light');
   }
-  function bind(id, key, conv, after) {
-    $(id).addEventListener('input', function () { S[key] = conv(this.value); S = C.clampSettings(S); saveS(); syncSliders(); applyTheme(); if (after) after(); });
+  function bind(id, key, conv, after, perBook) {
+    $(id).addEventListener('input', function () { S[key] = conv(this.value); S = C.clampSettings(S); if (perBook) saveAudio(); else saveS(); syncSliders(); applyTheme(); if (after) after(); });
   }
-  bind('rRate', 'rate', Number, function () { $('rateLbl').textContent = fmt(S.rate, 2).replace(/0$/, '') + '×'; if (book) updateProgress(speaker.state.index); });
-  bind('rPitch', 'pitch', Number); bind('rVol', 'volume', Number); bind('rGap', 'gapMs', Number); bind('rFont', 'font', Number);
+  bind('rRate', 'rate', Number, function () { showRate(); if (book) updateProgress(speaker.state.index); }, true);
+  bind('rPitch', 'pitch', Number, null, true); bind('rVol', 'volume', Number, null, true); bind('rGap', 'gapMs', Number, null, true); bind('rFont', 'font', Number);
   bind('rRep', 'repeat', Number, function () { if (book) updateProgress(speaker.state.index); });
   ['rRate', 'rPitch', 'rVol'].forEach(function (id) { $(id).addEventListener('change', function () { speaker.restartIfPlaying(); }); });
   $('kScroll').onchange = function () { S.autoscroll = this.checked; saveS(); };
@@ -375,8 +416,11 @@
   $('tPron').onchange = function () { S.pron = this.value; saveS(); speaker.restartIfPlaying(); };
   $('thDark').onclick = function () { S.theme = 'dark'; saveS(); applyTheme(); syncSliders(); };
   $('thLight').onclick = function () { S.theme = 'light'; saveS(); applyTheme(); syncSliders(); };
-  $('selVoice').onchange = function () { S.voiceKey = this.value; saveS(); speaker.restartIfPlaying(); };
-  $('cSet').onclick = function () { refreshVoices(); syncSliders(); openSheet('shSet'); };
+  $('selVoice').onchange = function () { S.voiceKey = this.value; saveAudio(); speaker.restartIfPlaying(); };
+  $('cSet').onclick = function () {
+    $('setFor').textContent = book ? 'Einstellungen für: ' + book.meta.title : 'Einstellungen für neue Bücher';
+    refreshVoices(); syncSliders(); openSheet('shSet');
+  };
   $('btnTest').onclick = function () {
     if (!synth) { toast('Dieses Gerät kann nicht vorlesen.'); return; }
     var wasPlaying = speaker.state.playing; if (wasPlaying) speaker.pause();
@@ -420,6 +464,6 @@
   applyTheme(); syncSliders();
   if (!synth) banner('Dieses Gerät oder dieser Browser kann nicht vorlesen. Du kannst Bücher speichern, aber nicht abspielen.', true);
   renderLib();
-  window.EchoReader = { speaker: speaker, settings: function () { return S; }, openBook: openBook, state: function () { return { book: book, chIdx: chIdx }; } };
+  window.EchoReader = { speaker: speaker, settings: function () { return S; }, openBook: openBook, state: function () { return { book: book, chIdx: chIdx }; }, saveAudio: saveAudio, applyBookAudio: applyBookAudio };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
 })();
