@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101214"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Echo – Buch vorlesen</title>
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:500 700;font-display:swap;src:url(fonts/Fraunces-latin.woff2) format('woff2')}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/Outfit-latin.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#101214;--panel:#191c1f;--panel2:#202428;--text:#f6f0e7;--muted:#b7bdc4;--accent:#e8a04a;--line:#33383d;--hl:rgba(232,160,74,.32);--on-accent:#17130e;--fs:22px}
+body[data-theme=light]{color-scheme:light;--bg:#f6f1e7;--panel:#ffffff;--panel2:#ece5d8;--text:#1c1a17;--muted:#5d554a;--accent:#b4650c;--line:#d5cbb9;--hl:rgba(180,101,12,.25);--on-accent:#fff}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:17px/1.5 Outfit,system-ui,sans-serif;min-height:100vh;min-height:100dvh;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:12px 16px;min-height:52px;background:var(--panel2);color:var(--text);font-weight:600;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.danger{background:#c9483f;border-color:#c9483f;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}
+.app{max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 8px}
+.top a,.top button.back{display:inline-flex;align-items:center;min-height:52px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--text);text-decoration:none;font-weight:700;font-size:17px}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+h1{font:600 30px Fraunces,serif;margin:6px 0 6px;color:var(--accent)}
+h2{font:600 22px Fraunces,serif;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0}
+.muted,.tiny{color:var(--muted)}.tiny{font-size:13px;line-height:1.5}
+.big{width:100%;min-height:64px;font-size:19px;margin-top:10px;text-align:left;display:flex;gap:12px;align-items:center;border-radius:18px}
+.big small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.big.primary small{color:inherit;opacity:.8}
+.book{padding:14px 0;border-top:1px solid var(--line)}.book:first-child{border-top:0}
+.book .t{font-weight:700;font-size:19px;overflow-wrap:anywhere}
+.book .m{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.bar0{height:7px;background:var(--line);border-radius:9px;overflow:hidden}.bar0 span{display:block;height:100%;width:0;background:var(--accent)}
+.brow{display:flex;gap:8px;margin-top:10px}.brow button{flex:1}
+.banner{margin:10px 0;padding:12px 14px;border:1px solid var(--accent);border-radius:14px;background:var(--panel);font-size:15px;line-height:1.5}
+.banner.err{border-color:#d9534f}
+/* Lesen */
+#chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+#chips button{min-height:50px;font-size:15px;padding:8px 6px;border-radius:14px}
+#chips button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#rtitle{font-weight:700;font-size:16px;color:var(--muted);margin:6px 2px;overflow-wrap:anywhere}
+#ctitle{font:600 20px Fraunces,serif;margin:10px 2px 4px;color:var(--accent)}
+#text{font-size:var(--fs);line-height:1.65;padding:6px 2px 330px;overflow-wrap:anywhere}
+#text p{margin:0 0 .9em}
+.s{cursor:pointer;border-radius:6px;padding:.08em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.s.cur{background:var(--hl)}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+#bar .in{max-width:720px;margin:0 auto}
+#ptxt{font-size:14px;color:var(--muted);text-align:center;min-height:21px}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 8px}.prog span{display:block;height:100%;width:0;background:var(--accent)}
+.r2{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px}.r2 button{min-height:60px;font-size:18px}.r2 #play{font-size:21px;min-height:64px}
+.r3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.r3 button{min-height:48px;font-size:13px;padding:6px 2px;border-radius:14px}
+.r4{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:8px}.r4 button{min-height:50px;font-size:17px}
+#rateLbl{display:flex;align-items:center;justify-content:center;font:600 22px Fraunces,serif;color:var(--accent)}
+/* Sheets */
+.sheet{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{width:100%;max-width:720px;max-height:90vh;max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet.center{align-items:center;padding:16px}.sheet.center .box{border-radius:22px;max-width:520px}
+.sl{margin:14px 0}.slh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}.slh b{font:600 24px Fraunces,serif;color:var(--accent)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:transparent;margin:2px 0 0;touch-action:manipulation}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:12px;background:linear-gradient(90deg,var(--accent) var(--pct,50%),var(--line) var(--pct,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;border-radius:50%;background:#f6f0e7;border:4px solid var(--accent);margin-top:-14px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-track{height:12px;border-radius:12px;background:var(--line)}input[type=range]::-moz-range-progress{height:12px;border-radius:12px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#f6f0e7;border:4px solid var(--accent)}
+select,textarea,input[type=text]{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:17px}
+textarea{min-height:140px;resize:vertical}
+.chk{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-weight:600}.chk input{width:26px;height:26px;accent-color:var(--accent)}
+.list button.item{display:block;width:100%;text-align:left;border-radius:14px;margin-top:8px;min-height:54px;font-weight:500}
+.list button.item.on{border-color:var(--accent);background:var(--hl)}
+.two{display:flex;gap:8px}.two button{flex:1}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(250px + env(safe-area-inset-bottom));z-index:120;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:90vw;font-weight:600;text-align:center}
+body.lib #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (min-width:700px){#text{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body data-theme="dark" class="lib">
+<main class="app">
+<noscript><div class="banner err">JavaScript ist ausgeschaltet. Der Vorleser braucht JavaScript.</div></noscript>
+<header class="top"><a id="toEcho" href="./">← Echo</a><button type="button" id="toLib" class="back hidden">← Bibliothek</button><span class="pill" id="net">Online</span></header>
+
+<section id="vLib">
+<h1>📖 Buch vorlesen</h1>
+<p class="muted" style="margin:0 0 6px">Gib Echo ein Buch oder einen Text. Dein Gerät liest ihn dir vor. Alles bleibt auf dem Gerät, kostenlos und ohne Konto.</p>
+<div id="libBanner" class="banner hidden" role="status"></div>
+<div class="card">
+<button type="button" id="btnAdd" class="big primary"><span style="font-size:26px">＋</span><span>Buch hinzufügen<small>Datei wählen: EPUB, PDF (mit Text) oder TXT</small></span></button>
+<input id="file" type="file" class="hidden" accept=".epub,.pdf,.txt,.text,.md,application/epub+zip,application/pdf,text/plain">
+<button type="button" id="btnPaste" class="big"><span style="font-size:26px">📋</span><span>Text einfügen<small>Einen Text kopieren und hier einfügen</small></span></button>
+</div>
+<div class="card"><h2>Meine Bücher</h2><div id="books"></div></div>
+<p class="tiny">Die Stimmen kommen von deinem Gerät. Weiterlesen bei ausgeschaltetem Bildschirm geht je nach Gerät nicht. Ein MP3 kann Echo damit nicht erzeugen.</p>
+</section>
+
+<section id="vRead" class="hidden">
+<div id="rtitle"></div>
+<div id="chips">
+<button type="button" id="cChap">📑 Kapitel</button>
+<button type="button" id="cMark">🔖 Merken</button>
+<button type="button" id="cMarks">📌 Lesezeichen</button>
+<button type="button" id="cSleep">🌙 Timer</button>
+<button type="button" id="cLoopBtn">🔁 Satz-Schleife</button>
+<button type="button" id="cSet">⚙️ Ton</button>
+</div>
+<div id="ctitle"></div>
+<div id="text" aria-live="off"></div>
+<div id="bar"><div class="in">
+<div id="ptxt"></div><div class="prog"><span id="pfill"></span></div>
+<div class="r2"><button type="button" id="sPrev" aria-label="Satz zurück">◀ Satz</button><button type="button" id="play" class="primary">▶ Vorlesen</button><button type="button" id="sNext" aria-label="Satz vor">Satz ▶</button></div>
+<div class="r3"><button type="button" id="pPrev">⏮ Absatz</button><button type="button" id="pNext">Absatz ⏭</button><button type="button" id="kPrev">⏪ Kapitel</button><button type="button" id="kNext">Kapitel ⏩</button></div>
+<div class="r4"><button type="button" id="rateDown" aria-label="Langsamer">− Tempo</button><div id="rateLbl">1,0×</div><button type="button" id="rateUp" aria-label="Schneller">Tempo +</button></div>
+</div></div>
+</section>
+</main>
+
+<div id="shSet" class="sheet hidden"><div class="box">
+<h2>⚙️ Ton und Anzeige</h2>
+<div class="sl"><div class="slh"><span>Stimme</span></div><select id="selVoice" aria-label="Stimme"></select><div class="two" style="margin-top:8px"><button type="button" id="btnTest" class="primary">▶ Probehören</button></div><p class="tiny" id="voiceNote"></p></div>
+<div class="sl"><div class="slh"><span>Geschwindigkeit</span><b id="vRate"></b></div><input type="range" id="rRate" min="0.5" max="2" step="0.05" aria-label="Geschwindigkeit"></div>
+<div class="sl"><div class="slh"><span>Tonhöhe</span><b id="vPitch"></b></div><input type="range" id="rPitch" min="0.5" max="2" step="0.05" aria-label="Tonhöhe"></div>
+<div class="sl"><div class="slh"><span>Lautstärke</span><b id="vVol"></b></div><input type="range" id="rVol" min="0" max="1" step="0.05" aria-label="Lautstärke"></div>
+<div class="sl"><div class="slh"><span>Pause zwischen Sätzen</span><b id="vGap"></b></div><input type="range" id="rGap" min="0" max="3000" step="100" aria-label="Pause zwischen Sätzen"></div>
+<div class="sl"><div class="slh"><span>Jeden Satz wiederholen</span><b id="vRep"></b></div><input type="range" id="rRep" min="1" max="5" step="1" aria-label="Wie oft jeder Satz gelesen wird"></div>
+<div class="sl"><div class="slh"><span>Schriftgrösse</span><b id="vFont"></b></div><input type="range" id="rFont" min="16" max="44" step="1" aria-label="Schriftgrösse"></div>
+<div class="two"><button type="button" id="thDark">🌙 Dunkel</button><button type="button" id="thLight">☀️ Hell</button></div>
+<label class="chk"><input type="checkbox" id="kScroll"> Automatisch mitscrollen</label>
+<label class="chk"><input type="checkbox" id="kWake"> Bildschirm anlassen beim Vorlesen</label>
+<div class="sl"><div class="slh"><span>Aussprache korrigieren</span></div><textarea id="tPron" placeholder="Eine Zeile pro Wort, zum Beispiel:&#10;Zürich=Zürrich" aria-label="Aussprache-Liste"></textarea><p class="tiny">Format: Wort=Aussprache. Echo liest dann die rechte Schreibweise vor, angezeigt wird weiter das Original.</p></div>
+<button type="button" class="primary" data-close style="width:100%">Fertig</button>
+</div></div>
+
+<div id="shChap" class="sheet hidden"><div class="box"><h2>📑 Kapitel</h2><div id="chapList" class="list"></div><button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button></div></div>
+<div id="shMarks" class="sheet hidden"><div class="box"><h2>📌 Lesezeichen</h2><div id="markList" class="list"></div><button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button></div></div>
+<div id="shSleep" class="sheet hidden"><div class="box"><h2>🌙 Schlaf-Timer</h2><p class="muted" id="sleepInfo">Das Vorlesen hält nach der gewählten Zeit an.</p><div id="sleepList" class="list"></div><button type="button" data-close style="width:100%;margin-top:12px">Schliessen</button></div></div>
+<div id="shPaste" class="sheet hidden"><div class="box"><h2>📋 Text einfügen</h2><label class="tiny" for="pTitle">Titel</label><input type="text" id="pTitle" value="Eigener Text"><label class="tiny" for="pText" style="display:block;margin-top:10px">Text</label><textarea id="pText" placeholder="Hier den Text einfügen …" style="min-height:220px"></textarea><div class="two" style="margin-top:12px"><button type="button" data-close>Abbrechen</button><button type="button" id="pOk" class="primary">Speichern</button></div></div></div>
+<div id="shConfirm" class="sheet center hidden"><div class="box"><h2 id="cfTitle">Sicher?</h2><p id="cfText" class="muted"></p><div class="two"><button type="button" id="cfNo">Abbrechen</button><button type="button" id="cfYes" class="danger">Löschen</button></div></div></div>
+<div id="busy" class="sheet center hidden" role="status"><div class="box"><h2>Einen Moment …</h2><p id="busyTxt" class="muted"></p><div class="bar0"><span id="busyBar"></span></div></div></div>
+<div id="toast" class="hidden" role="status"></div>
+
+<script src="vendor/fflate/fflate.min.js"></script>
+<script src="js/reader-core.js"></script>
+<script src="js/reader-import.js"></script>
+<script src="js/reader-app.js"></script>
+</body>
+</html>

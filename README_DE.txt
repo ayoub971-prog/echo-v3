@@ -200,3 +200,13 @@ STARTSTELLE (für Wartung durch Gemini/ChatGPT)
 - CACHE in sw.js jetzt echo-shell-v13.
 
 Startstellen-Test: node tests/start-position.js index.html
+
+
+BUCH VORLESEN (neu, Version v15)
+- Ganz unten auf der Echo-Startseite: Knopf «📖 Buch vorlesen» öffnet reader.html.
+- Du gibst ein Buch (EPUB, PDF mit Text, TXT) oder fügst Text ein. Das Gerät liest es vor.
+- Einstellungen: Stimme (Deutsch zuerst) mit Probehören, Geschwindigkeit, Tonhöhe, Lautstärke, Satz-Wiederholung, Schlaf-Timer, Schriftgrösse, Hell/Dunkel.
+- Merkt sich die Stelle pro Buch, Lesezeichen, Kapitelliste, mehrere Bücher.
+- Grenzen: Bei ausgeschaltetem Bildschirm kann das Vorlesen stoppen (Web-Technik). Kein MP3-Export. Gescannte PDFs ohne Text gehen nicht.
+- Bessere Stimme auf dem Samsung: Einstellungen → Allgemeine Verwaltung → Text-in-Sprache → Sprachdaten installieren (siehe UEBERGABE.md).
+- Tests: node tests/reader-core.js und python3 tests/reader-browser.py

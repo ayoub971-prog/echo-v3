@@ -43,6 +43,30 @@ Wichtige Dateien:
 - Schlägt die Erkennung fehl oder ist kein Netz für den Erst-Download da, bleiben die Felder leer und editierbar.
 - Von Hand gespeicherter Text wird nicht automatisch überschrieben (Taste „Erneut erkennen“ schon).
 
+## 5b. Buch vorlesen (`reader.html`)
+Eigene Seite, erreichbar über den grossen Knopf «📖 Buch vorlesen» ganz unten auf der Echo-Hauptseite. «← Echo» führt zurück.
+- **Technik:** Web Speech API (`speechSynthesis`), also die Stimmen des Geräts. Kostenlos, kein Konto, kein KI-Dienst, offline. Dateien: `reader.html`, `js/reader-core.js` (Sätze, Buchmodell, Sprecher), `js/reader-import.js` (TXT/EPUB/PDF), `js/reader-app.js` (Oberfläche, Bibliothek).
+- **Import:** Text einfügen, `.txt` (UTF-8 oder Windows-1252), `.epub` (entpackt mit `vendor/fflate`, Kapitel aus nav/NCX), `.pdf` mit Textebene (`vendor/pdfjs`, pdf.js 4.10.38 legacy, erst beim ersten PDF geladen, im Service Worker vorgespeichert). Gescannte PDFs ohne Text und DRM-geschützte EPUBs werden mit deutscher Meldung abgelehnt (keine OCR).
+- **Speicher:** IndexedDB `echo-reader` (Stores `books` = Titel/Lesezeichen, `texts` = Sätze/Kapitel). Position pro Buch und Einstellungen in localStorage (`echo.reader.pos`, `echo.reader.settings`). Bestehende Echo-Schlüssel bleiben unberührt.
+- **Android-Eigenheiten, die der Sprecher abfängt:** Chrome bricht lange Utterances ab, deshalb Satz für Satz und lange Sätze in Stücke ≤ 200 Zeichen. Ein Wachhund schaltet bei hängender Ausgabe weiter. «Pause» = abbrechen und den Satz beim Weiterlesen neu beginnen (`pause()` ist auf Android unzuverlässig). Starten nur per Tipp (iOS-Pflicht). Jeder Rückruf ist durch ein Token gegen alte Utterances geschützt.
+- **Funktionen:** Stimmenwahl (Deutsch zuerst, CH vor DE vor AT) mit Probehören, Tempo 0,5–2,0, Tonhöhe, Lautstärke, Pause zwischen Sätzen, Satz 1–5× wiederholen, Satz-Schleife, Satz/Absatz/Kapitel springen, Mitlesen mit Hervorhebung und Mitscrollen, Antippen eines Satzes startet dort, Kapitelliste, Lesezeichen, automatisches Weiterlesen an der letzten Stelle, mehrere Bücher mit Löschen (mit Bestätigung), Schlaf-Timer (15–90 Min. oder Kapitelende), Schriftgrösse, Hell/Dunkel, Fortschritt in Prozent mit Restzeit, Aussprache-Liste (`Wort=Aussprache`), Media-Session-Tasten, Wake Lock.
+- **Service Worker:** `reader.html` und alle Reader-Dateien sind in `CORE`. Der Rückfall bei fehlendem Netz gilt nur noch für Seitenaufrufe (`mode === 'navigate'`); `reader.html` fällt auf `reader.html` zurück, alles andere auf `index.html`. Skripte werden nie durch `index.html` ersetzt.
+
+### Grenzen (ehrlich)
+- **Bildschirm aus / anderer App:** Mit der Web Speech API hört Chrome auf Android oft auf zu sprechen, sobald der Bildschirm ausgeht oder die Seite im Hintergrund ist. Echo hält deshalb den Bildschirm wach (Wake Lock, abschaltbar) und startet den Satz beim Zurückkehren neu. Echtes Hörbuch mit gesperrtem Bildschirm geht nur mit einer nativen App.
+- **Kein MP3-Export:** Das Web Speech API gibt kein Audio heraus.
+- **Stimmen hängen vom Gerät ab.** Es gibt keine eigene Stimme in Echo.
+- Der Fortschritt «Restzeit» ist eine Schätzung (150 Wörter/Min. bei Tempo 1,0).
+- PDFs: Spalten, Fussnoten und Tabellen können die Lesereihenfolge stören. Kopf-/Fusszeilen werden erkannt und weggelassen, wenn sie sich auf den Seiten wiederholen.
+- Sehr grosse Bücher: Es wird immer nur ein Kapitel (höchstens ca. 250–500 Sätze) im Bildschirm aufgebaut.
+
+### Bessere deutsche Stimme auf dem Samsung (S25 Ultra)
+1. **Einstellungen → Allgemeine Verwaltung → Text-in-Sprache** öffnen.
+2. Bevorzugte Engine wählen: «Google-Sprachausgabe» oder «Samsung Text-in-Sprache». Mit dem Zahnrad daneben die Sprache **Deutsch (Schweiz/Deutschland)** wählen und auf **Sprachdaten installieren** tippen. Dort die beste verfügbare Stimme laden (bei Google: «Deutsch (Deutschland)», am besten die hochwertige Variante).
+3. In Echo → «📖 Buch vorlesen» → Buch öffnen → «⚙️ Ton» → Stimme wählen → «▶ Probehören».
+4. Chrome einmal komplett schliessen und neu öffnen, falls eine neu installierte Stimme nicht in der Liste erscheint.
+Auf dem iPad: **Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch**, dort eine Stimme mit «Erweitert» oder «Premium» laden.
+
 ## 6. Tests
 ```
 node tests/listen-repeats.js index.html
@@ -51,6 +75,10 @@ node tests/start-position.js index.html
 node tests/round-cancellation.js index.html
 node tests/ab-loop.js
 node tests/writeout.js
+node tests/reader-core.js
+# Browser (Playwright/Chromium, Server im Repo: python3 -m http.server 8765 --bind 127.0.0.1)
+python3 tests/reader-browser.py
+# Testbücher neu erzeugen: python3 tests/make-reader-fixtures.py
 ```
 
 ## 7. Release
@@ -58,7 +86,7 @@ node tests/writeout.js
 2. `README_DE.txt` und diese `UEBERGABE.md` nachführen.
 3. Tests aus Abschnitt 6 laufen lassen.
 4. Auf `main` committen und pushen. GitHub Pages stellt die App bereit.
-5. Live einmal hart neu laden, Cache-Name in den DevTools prüfen (`echo-shell-v14`).
+5. Live einmal hart neu laden, Cache-Name in den DevTools prüfen (`echo-shell-v15`).
 
 ## 8. Grenzen
 - Schrifterkennung: siehe README (Downloadgrösse, Sprachen, Qualität von Whisper-tiny).
